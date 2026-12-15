@@ -318,7 +318,7 @@ bool WinGlfw3::getMousePress(unsigned int key) {
 void WinGlfw3::getWheelOffset(float& wheel) {
   // FIXME !
 #ifdef HAVE_GLFW3
-  wheel = floor(_offsets[1]);
+  wheel = _offsets[1];
   _offsets[0] = 0;
   _offsets[1] = 0;
   // wheel = glfwGetMouseWheel();

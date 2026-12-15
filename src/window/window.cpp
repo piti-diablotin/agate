@@ -27,7 +27,6 @@
 
 #include <cmath>
 #include <fstream>
-#include <future>
 #include <iomanip>
 #include <sstream>
 #include <string>
@@ -46,9 +45,6 @@
 #elif defined(HAVE_CPPTHREAD)
 #include <thread>
 #endif
-
-#include <chrono>
-#include <locale>
 
 #include "canvas/canvasdensity.hpp"
 #include "canvas/canvaslocal.hpp"

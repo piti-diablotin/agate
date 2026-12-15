@@ -1,7 +1,7 @@
 /**
  * @file include/textrender.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef TEXTRENDER_HPP
 #define TEXTRENDER_HPP
 
@@ -38,35 +37,32 @@
 
 #include "graphism/render.hpp"
 
-/** 
+/**
  *
  */
 struct TextRender {
+ private:
+ protected:
+ public:
+  bool _doRender;  ///< True if render will be displayed on screen
+  bool _isOk;  ///< Save the state of the render (true if can draw something,
+               ///< false otherwise)
+  unsigned char _color[3];       ///< Color for rendering text;
+  Render _render;                ///< Render to use;
+  Render::BufferRender _buffer;  ///< buffer to acces data;
 
-  private :
+  /**
+   * Cosntructor
+   */
+  TextRender();
 
-  protected :
-
-  public :
-
-    bool                 _doRender; ///< True if render will be displayed on screen
-    bool                 _isOk;     ///< Save the state of the render (true if can draw something, false otherwise)
-    unsigned char        _color[3]; ///< Color for rendering text;
-    Render               _render;   ///< Render to use;
-    Render::BufferRender _buffer;   ///< buffer to acces data;
-
-    /** 
-     * Cosntructor
-     */
-    TextRender();
-
-    /**
-     * Quickly generate the buffer image of a string with the correct color
-     * @param str The string to render
-     * @param center True if we apply an offset to center the text around the current origin.
-     */
-    void render(const std::string str, bool center = false);
-
+  /**
+   * Quickly generate the buffer image of a string with the correct color
+   * @param str The string to render
+   * @param center True if we apply an offset to center the text around the
+   * current origin.
+   */
+  void render(const std::string str, bool center = false);
 };
 
 #endif  // TEXTRENDER_HPP

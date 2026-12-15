@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef DDBPHONOPY_HPP
 #define DDBPHONOPY_HPP
 
@@ -39,40 +38,36 @@
 #include "io/ddb.hpp"
 #include "io/dtset.hpp"
 
-/** 
+/**
  * Read a qpoints.yaml file and  store all the second derivative information
  */
 class DdbPhonopy : public Ddb {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  DdbPhonopy();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~DdbPhonopy();
 
-  protected :
+  /**
+   * Fill a DDB with the content of a file.
+   * @param filename The name of the input file to read.
+   */
+  virtual void readFromFile(const std::string& filename);
 
-  public :
-
-    /**
-     * Constructor.
-     */
-    DdbPhonopy();
-
-    /**
-     * Destructor.
-     */
-    virtual ~DdbPhonopy();
-
-    /**
-     * Fill a DDB with the content of a file.
-     * @param filename The name of the input file to read.
-     */
-    virtual void readFromFile(const std::string& filename);
-
-
-    /**
-     * Build the base Dtset from an other Dtset to get some structural information if needed
-     * So it copies all info from dtset and remove the mass factor from the 2nd derivatives
-     * @param dtset is the Dtset for the reference structure
-     */
-    virtual void buildFrom(const Dtset& dtset);
+  /**
+   * Build the base Dtset from an other Dtset to get some structural information
+   * if needed So it copies all info from dtset and remove the mass factor from
+   * the 2nd derivatives
+   * @param dtset is the Dtset for the reference structure
+   */
+  virtual void buildFrom(const Dtset& dtset);
 };
 
 #endif  // DDBPHONOPY_HPP

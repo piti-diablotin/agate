@@ -24,7 +24,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef WINGLFW3_HPP
 #define WINGLFW3_HPP
 
@@ -37,191 +36,188 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include "window/window.hpp"
-#include "canvas/canvas.hpp"
-#include <string>
-#include <map>
 #include <array>
 #include <functional>
+#include <map>
+#include <string>
+
+#include "canvas/canvas.hpp"
+#include "window/window.hpp"
 #ifdef HAVE_GL
-# ifdef __APPLE__
-#  include <OpenGL/gl.h>
-# else
-#  include <GL/gl.h>
-# endif
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#else
+#include <GL/gl.h>
+#endif
 #endif
 
 struct GLFWwindow;
 
-/** 
+/**
  * Wrapper for GLFW3
  */
 class WinGlfw3 : public Window {
+ private:
+  static constexpr unsigned _maxKeys =
+      350;                   ///< Maximum number of keys that can be monitored
+  GLFWwindow* _win;          ///< opaque  handler for window
+  bool _stateKey[_maxKeys];  ///< Keep track of the status of the keys
+  bool _stateMouse[8];       ///< Keep track of the status of the keys
+  std::array<float, 2> _offsets;
+  std::array<float, 2> _scalings;
+  std::function<void(int, const char**)> _dropCallback;
 
-  private :
+ protected:
+  /**
+   * Wrappe the getKey function to only have an event from when a key is pressed
+   * until it is released
+   * @param key the key of interest.
+   * @return true if pressed _| and false otherwise
+   */
+  bool getChar(unsigned key);
 
-    static constexpr unsigned _maxKeys = 350;      ///< Maximum number of keys that can be monitored
-    GLFWwindow           *_win;                ///< opaque  handler for window
-    bool                  _stateKey[_maxKeys]; ///< Keep track of the status of the keys
-    bool                  _stateMouse[8];      ///< Keep track of the status of the keys
-    std::array<float,2>   _offsets;
-    std::array<float,2>   _scalings;
-    std::function<void(int,const char**)> _dropCallback;
+  /**
+   * Wrappe the getKey function to know when a key is pressed currently pressed
+   * @param key the key of interest.
+   * @return true if pressed _| and false otherwise
+   */
+  bool getCharPress(unsigned key);
 
-  protected :
+  /**
+   * Wrappe the get mouse wheel of the window library
+   * @param wheel Get the position of the wheel inside this argument
+   */
+  void getWheelOffset(float& wheel);
 
-    /**
-     * Wrappe the getKey function to only have an event from when a key is pressed until it is released
-     * @param key the key of interest.
-     * @return true if pressed _| and false otherwise
-     */
-    bool getChar(unsigned key);
+  /**
+   * Wrappe the getMouse function to only have an event from when a key is
+   * pressed until it is released
+   * @param key the key of interest.
+   * @return true if pressed _| and false otherwise
+   */
+  bool getMouse(unsigned int key);
 
-    /**
-     * Wrappe the getKey function to know when a key is pressed currently pressed
-     * @param key the key of interest.
-     * @return true if pressed _| and false otherwise
-     */
-    bool getCharPress(unsigned key);
+  /**
+   * Wrappe the getMousePress function to know if the button is pressed or not.
+   * @param key the key of interest.
+   * @return true if pressed _| and false otherwise
+   */
+  virtual bool getMousePress(unsigned int key);
 
-    /**
-     * Wrappe the get mouse wheel of the window library
-     * @param wheel Get the position of the wheel inside this argument
-     */
-    void getWheelOffset(float &wheel);
+  /**
+   * Wrappe the get mouse position of the window library
+   * @param x absciss of the cursor
+   * @param y ordonnate of the cursor
+   */
+  void getMousePosition(float& x, float& y);
 
-    /**
-     * Wrappe the getMouse function to only have an event from when a key is pressed until it is released
-     * @param key the key of interest.
-     * @return true if pressed _| and false otherwise
-     */
-    bool getMouse(unsigned int key);
+  /**
+   * Swap the buffers if using several buffers for drawing.
+   */
+  void swapBuffers();
 
-    /**
-     * Wrappe the getMousePress function to know if the button is pressed or not.
-     * @param key the key of interest.
-     * @return true if pressed _| and false otherwise
-     */
-    virtual bool getMousePress(unsigned int key);
+  /**
+   * Poll events in the queue
+   */
+  void pollEvents();
 
-    /**
-     * Wrappe the get mouse position of the window library
-     * @param x absciss of the cursor
-     * @param y ordonnate of the cursor
-     */
-    void getMousePosition(float &x, float &y);
+  /**
+   * Function to exit the main loop
+   * @return true if loop should finish/
+   */
+  bool exitMainLoop();
 
-    /**
-     * Swap the buffers if using several buffers for drawing.
-     */
-    void swapBuffers();
+ public:
+  const static int window = 0;      ///< Open a window with borders.
+  const static int fullscreen = 1;  ///< Open a window in fullscreen.
 
-    /**
-     * Poll events in the queue
-     */
-    void pollEvents();
+  /**
+   * Initialize GLFW
+   */
+  static void init();
 
-    /**
-     * Function to exit the main loop
-     * @return true if loop should finish/
-     */
-    bool exitMainLoop();
+  /**
+   * Terminate GLFW
+   */
+  static void end();
 
-  public :
+  /**
+   * Get version of GLFW
+   * @param major reference to an int that will hold the major number
+   * @param minor reference to an int that will hold the minor number
+   * @param rev   reference to an int that will hold the revision.
+   */
+  static void version(int& major, int& minor, int& rev);
 
-    const static int window     = 0; ///< Open a window with borders.
-    const static int fullscreen = 1; ///< Open a window in fullscreen.
+  /**
+   * Constructor.
+   */
+  WinGlfw3(pCanvas& canvas, const int width, const int height,
+           const int mode = WinGlfw3::window);
 
-    /**
-     * Initialize GLFW
-     */
-    static void init();
+  /**
+   * Copy Constructor.
+   */
+  WinGlfw3(const WinGlfw3& win) = delete;
 
-    /**
-     * Terminate GLFW
-     */
-    static void end();
+  /**
+   * Move Constructor.
+   */
+  WinGlfw3(WinGlfw3&& win) = delete;
 
-    /**
-     * Get version of GLFW
-     * @param major reference to an int that will hold the major number
-     * @param minor reference to an int that will hold the minor number
-     * @param rev   reference to an int that will hold the revision.
-     */
-    static void version(int &major, int &minor, int &rev);
+  /**
+   * Copy operator
+   */
+  WinGlfw3& operator=(const WinGlfw3& win) = delete;
 
+  /**
+   * MoveConstructor.
+   */
+  WinGlfw3& operator=(WinGlfw3&& win) = delete;
 
-    /**
-     * Constructor.
-     */
-    WinGlfw3(pCanvas &canvas, const int width, const int height, const int mode = WinGlfw3::window);
+  /**
+   * Destructor.
+   */
+  virtual ~WinGlfw3();
 
-    /**
-     * Copy Constructor.
-     */
-    WinGlfw3(const WinGlfw3& win) = delete;
+  /**
+   * Set the title of the window
+   * @param title The new title
+   */
+  void setTitle(const std::string& title);
 
-    /**
-     * Move Constructor.
-     */
-    WinGlfw3(WinGlfw3&& win) = delete;
+  /**
+   * Set the new size of the window
+   * @param width The new width
+   * @param height The new height
+   */
+  void setSize(const int width, const int height);
 
-    /**
-     * Copy operator
-     */
-    WinGlfw3& operator = (const WinGlfw3& win) = delete;
+  /**
+   * Get the size of the window in the references
+   * @param width Reference to an int that will hold the widht of the window
+   * @param height Reference to an int that will hold the height of the window
+   */
+  void getSize(int& width, int& height);
 
-    /**
-     * MoveConstructor.
-     */
-    WinGlfw3& operator = (WinGlfw3&& win) = delete;
+  /**
+   * Move the position of the window
+   * @param x New value for horizontal position.
+   * @param y New value for vertical position.
+   */
+  void move(const int x, const int y);
 
-    /**
-     * Destructor.
-     */
-    virtual ~WinGlfw3();
+  /**
+   * Set the drop callback function for the current window.
+   * @param cbfun The callback function to call when something
+   * is dropped into the window.
+   */
+  void setDropCallback(std::function<void(int, const char**)> cbfun);
 
-    /**
-     * Set the title of the window
-     * @param title The new title
-     */
-    void setTitle(const std::string& title);
-
-    /**
-     * Set the new size of the window
-     * @param width The new width
-     * @param height The new height
-     */
-    void setSize(const int width, const int height);
-
-    /** 
-     * Get the size of the window in the references
-     * @param width Reference to an int that will hold the widht of the window
-     * @param height Reference to an int that will hold the height of the window
-     */
-    void getSize(int &width, int &height);
-
-    /**
-     * Move the position of the window
-     * @param x New value for horizontal position.
-     * @param y New value for vertical position.
-     */
-    void move(const int x, const int y);
-
-    /**
-     * Set the drop callback function for the current window.
-     * @param cbfun The callback function to call when something
-     * is dropped into the window.
-     */
-    void setDropCallback(std::function<void(int,const char**)> cbfun);
-
-    /**
-     * Close the current window
-     */
-    void exit() { 
-      _exit = true; 
-    }
-
+  /**
+   * Close the current window
+   */
+  void exit() { _exit = true; }
 };
 
 #endif  // WINGLFW3_HPP

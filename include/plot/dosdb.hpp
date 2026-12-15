@@ -1,7 +1,7 @@
 /**
  * @file include/plot/dosdb.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@uliege.be>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef DOSDB_HPP
 #define DOSDB_HPP
 
@@ -36,42 +35,39 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include "io/electrondos.hpp"
 #include <unordered_map>
 
-/** 
+#include "io/electrondos.hpp"
+
+/**
  *
  */
 class DosDB {
+ private:
+  std::vector<ElectronDos> _db;
+  std::unordered_map<unsigned, unsigned> _ordering;
 
-  private :
-    std::vector<ElectronDos> _db;
-    std::unordered_map<unsigned,unsigned> _ordering;
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  DosDB();
 
-  protected :
+  /**
+   * Destructor.
+   */
+  virtual ~DosDB();
 
-  public :
+  void buildFromPrefix(std::string prefix);
 
-    /**
-     * Constructor.
-     */
-    DosDB();
+  std::vector<unsigned> list() const;
 
-    /**
-     * Destructor.
-     */
-    virtual ~DosDB();
+  void clear();
 
-    void buildFromPrefix(std::string prefix);
+  const ElectronDos& total() const;
 
-    std::vector<unsigned> list() const;
-
-    void clear();
-
-    const ElectronDos& total() const;
-
-    const ElectronDos& atom(unsigned iatom) const;
-
+  const ElectronDos& atom(unsigned iatom) const;
 };
 
 #endif  // DOSDB_HPP

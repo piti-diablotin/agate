@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef ETSFNC_HPP
 #define ETSFNC_HPP
 
@@ -38,32 +37,28 @@
 
 #include "io/dtset.hpp"
 
-/** 
+/**
  *
  */
 class EtsfNC : public virtual Dtset {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  EtsfNC();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~EtsfNC();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    EtsfNC();
-
-    /**
-     * Destructor.
-     */
-    virtual ~EtsfNC();
-
-    /**
-     * Fill a Dtset from an poscar file.
-     * @param filename The name of the input file to read.
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * Fill a Dtset from an poscar file.
+   * @param filename The name of the input file to read.
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // ETSFNC_HPP

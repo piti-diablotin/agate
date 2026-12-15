@@ -26,22 +26,20 @@
 #ifndef HAVE_TYPENAME_H
 #define HAVE_TYPENAME_H
 
-#include <typeinfo>
 #include <string>
+#include <typeinfo>
 
 /**
  * Template structure to convert type into name
  */
 template <typename T>
-struct TypeName
-{
+struct TypeName {
   /**
-   * Return the name of the type but can be number or something not human readable.
+   * Return the name of the type but can be number or something not human
+   * readable.
    * @return the type.
    */
-  static const std::string get() {
-    return typeid(T).name();
-  }
+  static const std::string get() { return typeid(T).name(); }
 };
 
 /**
@@ -49,150 +47,115 @@ struct TypeName
  * For char type.
  */
 template <>
-struct TypeName<char>
-{
+struct TypeName<char> {
   /**
    * Return the name of the type in human readable maner.
    * @return the human readable type.
    */
-  static const std::string get() {
-    return "char";
-  }
+  static const std::string get() { return "char"; }
 };
-
 
 /**
  * Specialize the definition to always get the same name.
  * For short type.
  */
 template <>
-struct TypeName<short>
-{
+struct TypeName<short> {
   /**
    * Return the name of the type in human readable maner.
    * @return the human readable type.
    */
-  static const std::string get() {
-    return "short";
-  }
+  static const std::string get() { return "short"; }
 };
-
 
 /**
  * Specialize the definition to always get the same name.
  * For int type.
  */
 template <>
-struct TypeName<int>
-{
+struct TypeName<int> {
   /**
    * Return the name of the type in human readable maner.
    */
-  static const std::string get() {
-    return "int";
-  }
+  static const std::string get() { return "int"; }
 };
-
 
 /**
  * Specialize the definition to always get the same name.
  * For unsigned type.
  */
 template <>
-struct TypeName<unsigned>
-{
+struct TypeName<unsigned> {
   /**
    * Return the name of the type in human readable maner.
    * @return the human readable type.
    */
-  static const std::string get() {
-    return "unsigned";
-  }
+  static const std::string get() { return "unsigned"; }
 };
-
 
 /**
  * Specialize the definition to always get the same name.
  * For long type.
  */
 template <>
-struct TypeName<long>
-{
+struct TypeName<long> {
   /**
    * Return the name of the type in human readable maner.
    * @return the human readable type.
    */
-  static const std::string get() {
-    return "long";
-  }
+  static const std::string get() { return "long"; }
 };
-
 
 /**
  * Specialize the definition to always get the same name.
  * For unsigned long type.
  */
 template <>
-struct TypeName<unsigned long>
-{
+struct TypeName<unsigned long> {
   /**
    * Return the name of the type in human readable maner.
    * @return the human readable type.
    */
-  static const std::string get() {
-    return "unsigned long";
-  }
+  static const std::string get() { return "unsigned long"; }
 };
-
 
 /**
  * Specialize the definition to always get the same name.
  * For float type.
  */
 template <>
-struct TypeName<float>
-{
+struct TypeName<float> {
   /**
    * Return the name of the type in human readable maner.
    * @return the human readable type.
    */
-  static const std::string get() {
-    return "float";
-  }
+  static const std::string get() { return "float"; }
 };
-
 
 /**
  * Specialize the definition to always get the same name.
  * For double type.
  */
 template <>
-struct TypeName<double>
-{
+struct TypeName<double> {
   /**
    * Return the name of the type in human readable maner.
    * @return the human readable type.
    */
-  static const std::string get() {
-    return "double";
-  }
+  static const std::string get() { return "double"; }
 };
-
 
 /**
  * Specialize the definition to always get the same name.
  * For std::string type.
  */
 template <>
-struct TypeName<std::string>
-{
+struct TypeName<std::string> {
   /**
    * Return the name of the type in human readable maner.
    * @return the human readable type.
    */
-  static const std::string get() {
-    return "std::string";
-  }
+  static const std::string get() { return "std::string"; }
 };
 
 #endif

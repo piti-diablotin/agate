@@ -1,7 +1,7 @@
 /**
  * @file include/base/energyunit.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@uliege.be>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef ENERGYUNIT_HPP
 #define ENERGYUNIT_HPP
 
@@ -36,102 +35,92 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include "base/phys.hpp"
 #include <iostream>
 #include <string>
 
-/** 
+#include "base/phys.hpp"
+
+/**
  *
  */
 class UnitConverter {
+ public:
+  enum Unit { eV, Ha, THz, pcm, K, au, pOhmpcm, amu, kg, emu, A, bohr };
 
-  public :
+  enum Type { Energy, Conductivity, Mass, Length };
 
-    enum Unit { 
-      eV, Ha, THz, pcm, K, 
-      au, pOhmpcm,
-      amu, kg, emu,
-      A, bohr
-    };
+ private:
+  Unit _from;
+  int _fromIndex;
+  Unit _to;
+  int _toIndex;
 
-    enum Type { Energy, Conductivity, Mass, Length };
+  typedef struct {
+    Unit _unit;
+    Type _type;
+    std::string _symbol;
+    double _toRef;
+  } UnitDefinition;
 
-  private :
-    Unit _from;
-    int _fromIndex;
-    Unit _to;
-    int _toIndex;
+  static const int _nunit = 12;
+  static const UnitDefinition dataBase[_nunit];
 
-    typedef struct {
-      Unit _unit;
-      Type _type;
-      std::string _symbol;
-      double _toRef;
-    } UnitDefinition;
+  int getIndex(Unit u);
 
-    static const int _nunit = 12;
-    static const UnitDefinition dataBase[_nunit]; 
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  UnitConverter();
 
-    int getIndex(Unit u);
+  /**
+   * Constructor.
+   */
+  UnitConverter(Unit u);
 
-  protected :
+  /**
+   * Destructor.
+   */
+  virtual ~UnitConverter();
 
-  public :
+  UnitConverter& operator=(Unit u);
 
-    /**
-     * Constructor.
-     */
-    UnitConverter();
+  void rebase(Unit u);
 
-    /**
-     * Constructor.
-     */
-    UnitConverter(Unit u);
+  Unit base() { return _from; }
 
-    /**
-     * Destructor.
-     */
-    virtual ~UnitConverter();
+  friend std::string operator+(std::string& str, UnitConverter& eunit);
 
-    UnitConverter& operator=(Unit u);
+  friend std::istream& operator>>(std::istream& in, UnitConverter& eunit);
 
-    void rebase(Unit u);
+  friend std::ostream& operator<<(std::ostream& out, UnitConverter& eunit);
 
-    Unit base() {return _from;}
+  std::string str() const;
 
-    friend std::string operator+(std::string &str, UnitConverter &eunit);
+  friend double operator*(double val, const UnitConverter& eunit) {
+    double factor = 1.0;
+    factor *= dataBase[eunit._fromIndex]._toRef;
+    factor /= dataBase[eunit._toIndex]._toRef;
+    return val * factor;
+  }
 
-    friend std::istream& operator>>(std::istream &in, UnitConverter &eunit);
+  friend double operator*(const UnitConverter& eunit, double val) {
+    double factor = 1.0;
+    factor *= dataBase[eunit._fromIndex]._toRef;
+    factor /= dataBase[eunit._toIndex]._toRef;
+    return val * factor;
+  }
 
-    friend std::ostream& operator<<(std::ostream &out, UnitConverter &eunit);
+  friend double operator/(double val, const UnitConverter& eunit) {
+    double factor = 1.0;
+    factor *= dataBase[eunit._fromIndex]._toRef;
+    factor /= dataBase[eunit._toIndex]._toRef;
+    return val / factor;
+  }
 
-    std::string str() const ;
-
-      friend double operator*(double val, const UnitConverter &eunit) {
-        double factor = 1.0;
-        factor *= dataBase[eunit._fromIndex]._toRef;
-        factor /= dataBase[eunit._toIndex]._toRef;
-        return val*factor;
-      }
-
-      friend  double operator*(const UnitConverter &eunit, double val) {
-        double factor = 1.0;
-        factor *= dataBase[eunit._fromIndex]._toRef;
-        factor /= dataBase[eunit._toIndex]._toRef;
-        return val*factor;
-      }
-
-      friend double operator/(double val, const UnitConverter &eunit) {
-        double factor = 1.0;
-        factor *= dataBase[eunit._fromIndex]._toRef;
-        factor /= dataBase[eunit._toIndex]._toRef;
-        return val/factor;
-      }
-
-    static UnitConverter getFromString(const std::string unit);
-    static Unit getUnit(const std::string unit);
-
-
+  static UnitConverter getFromString(const std::string unit);
+  static Unit getUnit(const std::string unit);
 };
 
 #endif  // ENERGYUNIT_HPP

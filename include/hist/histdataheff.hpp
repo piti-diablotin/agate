@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef HISTDATAHEFF_HPP
 #define HISTDATAHEFF_HPP
 
@@ -38,33 +37,29 @@
 
 #include "hist/histdata.hpp"
 
-/** 
+/**
  * handle a *.dsp file in binary created by the Heff code.
  * Contains only the displacements and strain
  */
 class HistDataHeff : public HistData {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  HistDataHeff();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~HistDataHeff();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    HistDataHeff();
-
-    /**
-     * Destructor.
-     */
-    virtual ~HistDataHeff();
-
-    /**
-     * Open a file and read it to fill the data
-     * @param filename Name of the file
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * Open a file and read it to fill the data
+   * @param filename Name of the file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // HISTDATAHEFF_HPP

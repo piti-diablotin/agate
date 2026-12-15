@@ -1,7 +1,7 @@
 /**
  * @file include/./canvasdensity.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef CANVASDENSITY_HPP
 #define CANVASDENSITY_HPP
 
@@ -40,134 +39,134 @@
 #include "graphism/trimap.hpp"
 #include "io/abibin.hpp"
 
-/** 
+/**
  *
  */
-class CanvasDensity :public CanvasPos {
+class CanvasDensity : public CanvasPos {
+ public:
+  enum scaleFunc {
+    linear,
+    sqrt,
+    log
+  };  ///< How to scale the values when displaying. Apply none, sqrt or log
+      ///< function.
 
-  public:
-    enum scaleFunc { linear, sqrt, log }; ///< How to scale the values when displaying. Apply none, sqrt or log function.
+ private:
+  int _origin;                    ///< indice of the origin along the normal.
+  int _npoints;                   ///< number of points along the normal.
+  int _ipoint;                    ///< Current point along the normal.
+  int _ibegin;                    ///< Starting point for the animation
+  int _iend;                      ///< Last point for the animation.
+  double _scaleValues;            ///< Scale values of density by this factor;
+  AbiBin::gridDirection _normal;  ///< Normal direction of the map.
+  AbiBin _density;                ///< File containin density information.
+  TriMap _map;                    ///< map rendering with opengl
+  float _colors[3][3];            ///< colors for maps for -1;0;1
+  AbiBin::getDen _dispDen;
+  scaleFunc
+      _scaleFunction;  ///< Scale function to apply to data before plotting
 
-  private :
+ protected:
+  /**
+   * Alter/modify a canvas with respect to a keyword and stream containing data.
+   * @param token keyword to know what to do
+   * @param stream the stream with the other data to be parsed.
+   */
+  virtual void my_alter(std::string token, std::istringstream& stream);
 
-    int _origin;           ///< indice of the origin along the normal.
-    int _npoints;          ///< number of points along the normal.
-    int _ipoint;           ///< Current point along the normal.
-    int _ibegin;           ///< Starting point for the animation
-    int _iend;             ///< Last point for the animation.
-    double _scaleValues;   ///< Scale values of density by this factor;
-    AbiBin::gridDirection _normal; ///< Normal direction of the map.
-    AbiBin _density;       ///< File containin density information.
-    TriMap _map;           ///< map rendering with opengl
-    float _colors[3][3];   ///< colors for maps for -1;0;1
-    AbiBin::getDen _dispDen;
-    scaleFunc _scaleFunction;                     ///< Scale function to apply to data before plotting
+ public:
+  /**
+   * Constructor.
+   */
+  CanvasDensity(bool drawing);
 
-    
+  /**
+   * Constructor from a canvaspos
+   * Move everything and initialize octacolor and cube
+   * @param canvas Canvas to move
+   */
+  CanvasDensity(CanvasPos&& canvas);
 
-  protected :
+  /**
+   * Destructor.
+   */
+  virtual ~CanvasDensity();
 
-    /**
-     * Alter/modify a canvas with respect to a keyword and stream containing data.
-     * @param token keyword to know what to do
-     * @param stream the stream with the other data to be parsed.
-     */
-    virtual void my_alter(std::string token, std::istringstream &stream);
+  /**
+   * set additional data for density plotting
+   */
+  void setData();
 
-  public :
+  /**
+   * Clear data related to density plottin
+   */
+  virtual void clear();
 
-    /**
-     * Constructor.
-     */
-    CanvasDensity(bool drawing);
+  /**
+   * Set some data from a histdata
+   * @param hist History of some parameters.
+   */
+  virtual void setHist(HistData& hist);
 
-    /**
-     * Constructor from a canvaspos
-     * Move everything and initialize octacolor and cube
-     * @param canvas Canvas to move
-     */
-    CanvasDensity(CanvasPos &&canvas);
+  /**
+   * Refresh what to see on the screen
+   * @param cam vector in which direction we are watching. Not used here.
+   */
+  virtual void refresh(const geometry::vec3d& cam, TextRender& render);
 
-    /**
-     * Destructor.
-     */
-    virtual ~CanvasDensity();
+  /**
+   * Go to next time step if available
+   */
+  virtual void nextStep();
 
-    /**
-     * set additional data for density plotting
-     */
-    void setData();
+  /**
+   * Go to next time step if available
+   */
+  virtual void step(const int istep);
 
-    /**
-     * Clear data related to density plottin
-     */
-    virtual void clear();
+  /**
+   * Go to previous time step if available
+   */
+  virtual void previousStep();
 
-    /**
-     * Set some data from a histdata
-     * @param hist History of some parameters.
-     */
-    virtual void setHist(HistData& hist);
+  /**
+   * Set number of time step and check _tbegin/_tend
+   * @param npoints The parser containing the parameters
+   */
+  virtual void setNTime(int npoints);
 
-    /**
-     * Refresh what to see on the screen
-     * @param cam vector in which direction we are watching. Not used here.
-     */
-    virtual void refresh(const geometry::vec3d &cam, TextRender &render);
+  /**
+   * Go to next frame to draw
+   * @param count The number of frame to go forward
+   */
+  virtual void nextFrame(const int count = 1);
 
-    /**
-     * Go to next time step if available
-     */
-    virtual void nextStep();
+  /**
+   * Get the time step
+   * @return ipoint
+   */
+  virtual int itime() const;
 
-    /**
-     * Go to next time step if available
-     */
-    virtual void step(const int istep);
+  /**
+   * Get the number of time step
+   * @return npoints
+   */
+  virtual int ntime() const;
 
-    /**
-     * Go to previous time step if available
-     */
-    virtual void previousStep();
+  virtual int tbegin() const;
 
-    /**
-     * Set number of time step and check _tbegin/_tend
-     * @param npoints The parser containing the parameters
-     */
-    virtual void setNTime(int npoints);
+  virtual int tend() const;
 
-    /**
-     * Go to next frame to draw
-     * @param count The number of frame to go forward
-     */
-    virtual void nextFrame(const int count=1);
-
-    /**
-     * Get the time step
-     * @return ipoint
-     */
-    virtual int itime() const;
-
-    /**
-     * Get the number of time step
-     * @return npoints
-     */
-    virtual int ntime() const;
-
-    virtual int tbegin() const;
-
-    virtual int tend() const;
-
-    /**
-     * Display help message with all command that are use in this class
-     * @param out the stream to write the help message
-     */
-    static void help(std::ostream &out);
-    AbiBin::gridDirection normal() const;
-    AbiBin::getDen dispDen() const;
-    scaleFunc scaleFunction() const;
-    double scaleValues() const;
-    const float (*colors() const )[3];
+  /**
+   * Display help message with all command that are use in this class
+   * @param out the stream to write the help message
+   */
+  static void help(std::ostream& out);
+  AbiBin::gridDirection normal() const;
+  AbiBin::getDen dispDen() const;
+  scaleFunc scaleFunction() const;
+  double scaleValues() const;
+  const float (*colors() const)[3];
 };
 
 #endif  // CANVASDENSITY_HPP

@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef HISTDATANC_HPP
 #define HISTDATANC_HPP
 
@@ -37,81 +36,78 @@
 #endif
 
 #include <ostream>
+
 #include "hist/histdatamd.hpp"
 
-/** 
- * Handle _HIST file in NetCDF. 
+/**
+ * Handle _HIST file in NetCDF.
  * Return an error when opening a NC file is not compiled with NetCDF support
  */
 class HistDataNC : public HistDataMD {
+ private:
+  std::vector<double> _ekin_img;     ///< Kinetic energy
+  std::vector<double> _entropy_img;  ///< Electronic entropy
 
-  private :
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  HistDataNC();
 
-    std::vector<double> _ekin_img;        ///< Kinetic energy 
-    std::vector<double> _entropy_img;     ///< Electronic entropy
+  /**
+   * Copy constructor.
+   * @param hist Supposed to be copied
+   */
+  HistDataNC(const HistData& hist);
 
+  /**
+   * Copy constructor.
+   * @param hist Supposed to be copied
+   */
+  HistDataNC(HistData&& hist);
 
-  protected :
+  /**
+   * Copy constructor.
+   * @param hist Supposed to be copied
+   */
+  HistDataNC(const HistDataNC& hist) = delete;
 
-  public :
+  /**
+   * Move constructor.
+   * @param hist Supposed to be moved
+   */
+  HistDataNC(HistDataNC&& hist) = delete;
 
-    /**
-     * Constructor.
-     */
-    HistDataNC();
+  /**
+   * Destructor.
+   */
+  virtual ~HistDataNC();
 
-    /**
-     * Copy constructor.
-     * @param hist Supposed to be copied
-     */
-    HistDataNC(const HistData& hist);
+  /**
+   * Open a file and read it to fill the data
+   * @param filename Name of the file
+   */
+  virtual void readFromFile(const std::string& filename);
 
-    /**
-     * Copy constructor.
-     * @param hist Supposed to be copied
-     */
-    HistDataNC(HistData&& hist);
+  /**
+   * Dump the full history into the current format
+   * @param filename Name or base name of the file to creat.
+   * @param tbegin first time to start with
+   * @param tend Last time (not included) in the dumping
+   */
+  virtual void dump(const std::string& filename, unsigned tbegin, unsigned tend,
+                    unsigned step = 1) const;
 
-    /**
-     * Copy constructor.
-     * @param hist Supposed to be copied
-     */
-    HistDataNC(const HistDataNC& hist) = delete;
-
-    /**
-     * Move constructor.
-     * @param hist Supposed to be moved
-     */
-    HistDataNC(HistDataNC&& hist) = delete;
-
-    /**
-     * Destructor.
-     */
-    virtual ~HistDataNC();
-
-    /**
-     * Open a file and read it to fill the data
-     * @param filename Name of the file
-     */
-    virtual void readFromFile(const std::string& filename);
-
-    /**
-     * Dump the full history into the current format
-     * @param filename Name or base name of the file to creat.
-     * @param tbegin first time to start with
-     * @param tend Last time (not included) in the dumping
-     */
-    virtual void dump(const std::string& filename, unsigned tbegin, unsigned tend, unsigned step = 1) const;
-
-    /**
-     * Dump the full history into the current format
-     * @param hist a random hist to dump in _HIST format.
-     * @param filename Name or base name of the file to creat.
-     * @param tbegin first time to start with
-     * @param tend Last time (not included) in the dumping
-     */
-    static void dump(HistData &hist, const std::string& filename, unsigned tbegin, unsigned tend, unsigned step = 1);
-
+  /**
+   * Dump the full history into the current format
+   * @param hist a random hist to dump in _HIST format.
+   * @param filename Name or base name of the file to creat.
+   * @param tbegin first time to start with
+   * @param tend Last time (not included) in the dumping
+   */
+  static void dump(HistData& hist, const std::string& filename, unsigned tbegin,
+                   unsigned tend, unsigned step = 1);
 };
 
 #endif  // HISTDATANC_HPP

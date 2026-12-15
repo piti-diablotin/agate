@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef DISPDB_HPP
 #define DISPDB_HPP
 
@@ -36,218 +35,222 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include <vector>
-#include <string>
 #include <complex>
+#include <string>
+#include <vector>
+
 #include "base/geometry.hpp"
 #include "io/ddb.hpp"
 #include "io/eigparserphonons.hpp"
 
-using geometry::vec3d;
 using geometry::norm;
-
+using geometry::vec3d;
 
 /**
  *
  */
 class DispDB {
+ public:
+  typedef std::complex<double> cplx;
 
-  public :
+ private:
+  /**
+   * Read a anaddb output file to build the DB
+   * @param filename Name of the file to read.
+   */
+  void readAnaddb(std::string filename);
 
-    typedef std::complex<double> cplx;
+  /**
+   * Read an OUTCAR file from VASP to build the DB
+   * @param filename Name of the file to read.
+   */
+  void readOutcar(const std::string& filename);
 
-  private :
+  /**
+   * Compute the angular moment for each mode
+   * L_qu = -ih sum_iatom (gamma_qu(iatom)* vectoriel gamma_qu(iatom)
+   */
+  void computeAngularMoments();
 
-    /**
-     * Read a anaddb output file to build the DB
-     * @param filename Name of the file to read.
-     */
-    void readAnaddb(std::string filename);
+ protected:
+  unsigned _natom;                     ///< Number of atoms in the cell (input)
+  unsigned _nqpt;                      ///< Number of qpt int the DB
+  unsigned _nmode;                     ///< Number of modes per qpt in the DB
+  std::vector<vec3d>::iterator _iqpt;  ///< Activated qpt to find modes
 
-    /**
-     * Read an OUTCAR file from VASP to build the DB
-     * @param filename Name of the file to read.
-     */
-    void readOutcar(const std::string &filename);
+  std::vector<vec3d> _qpts;       ///< List all the qpts coordinates
+  std::vector<cplx> _modes;       ///< List all the eigen displacements
+  std::vector<cplx> _linResE;     ///< Linear Response E displacements
+  std::vector<double> _energies;  ///< List all the energies of each mode
+  std::vector<double>
+      _angularMoments;        ///< List all the angular moments of each mode
+  std::vector<double> _mass;  ///< List for atom mass to renormalized the modes
 
-    /**
-     * Compute the angular moment for each mode
-     * L_qu = -ih sum_iatom (gamma_qu(iatom)* vectoriel gamma_qu(iatom)
-     */
-    void computeAngularMoments();
+ public:
+  /**
+   * Define a type for storing one mode
+   */
+  typedef struct qMode {
+    unsigned imode;
+    double amplitude;
+    double phase;
+    double energy;
+    bool operator==(const qMode& m1) const { return imode == m1.imode; }
+  } qMode;
 
-  protected :
+  /**
+   * Define a type for storing qpt, modes and energy
+   */
+  typedef std::map<geometry::vec3d, std::vector<qMode>> qptTree;
 
-    unsigned _natom;                    ///< Number of atoms in the cell (input)
-    unsigned _nqpt;                     ///< Number of qpt int the DB
-    unsigned _nmode;                    ///< Number of modes per qpt in the DB
-    std::vector<vec3d>::iterator _iqpt; ///< Activated qpt to find modes
+  /**
+   * Constructor.
+   */
+  DispDB();
 
-    std::vector<vec3d>  _qpts;          ///< List all the qpts coordinates
-    std::vector<cplx>   _modes;         ///< List all the eigen displacements
-    std::vector<cplx>   _linResE;       ///< Linear Response E displacements
-    std::vector<double> _energies;      ///< List all the energies of each mode
-    std::vector<double> _angularMoments;///< List all the angular moments of each mode
-    std::vector<double> _mass;          ///< List for atom mass to renormalized the modes
+  /**
+   * Constructor.
+   */
+  DispDB(unsigned natom);
 
-  public :
+  /**
+   * Destructor.
+   */
+  virtual ~DispDB();
 
-    /**
-     * Define a type for storing one mode
-     */
-    typedef struct qMode {
-      unsigned imode;
-      double amplitude;
-      double phase;
-      double energy;
-      bool operator==(const qMode& m1) const { return imode == m1.imode ;}
-    } qMode;
+  /**
+   * clear all arrays
+   */
+  void clear();
 
-    /**
-     * Define a type for storing qpt, modes and energy
-     */
-    typedef std::map<geometry::vec3d,std::vector<qMode>> qptTree;
+  /**
+   * Try to read a anaddb output file (or log file?) or OUTCAR to build the DB
+   * @param filename Name of the file to read.
+   * @param natom Number of atom corresponding to the simulation. If -1 then use
+   * internal value. If -1 and internal _natom value is also -1 then throw
+   * exception.
+   */
+  void readFromFile(std::string filename, unsigned natom = -1);
 
-    /**
-     * Constructor.
-     */
-    DispDB();
+  /**
+   * Use a DDB to build the displacement DB
+   * @param ddb the ddb from abinit
+   */
+  void computeFromDDB(Ddb& ddb);
 
-    /**
-     * Constructor.
-     */
-    DispDB(unsigned natom);
+  /**
+   * Load displacement from an EigparserPhonons
+   * @param eigparser the EigparserPhonons containing eigen vectors;
+   */
+  void loadFromEigParserPhonon(EigParserPhonons& eigparser);
 
-    /**
-     * Destructor.
-     */
-    virtual ~DispDB();
+  /**
+   * Compute linear response to electric field
+   * The direction is given by x y z and the amplitude by A
+   * @param Edir Direction of the electric field
+   * @param A Amplitude of the E field
+   * @param ddb Derivative data base
+   */
+  void linearResponseE(std::vector<double>& Edir, double A, Ddb& ddb);
 
-    /**
-     * clear all arrays
-     */
-    void clear();
+  /**
+   * Ask if a qpts is present in the DDB.
+   * @param qpt  coordinate of the qpt
+   */
+  bool hasQpt(const vec3d qpt) const;
 
-    /**
-     * Try to read a anaddb output file (or log file?) or OUTCAR to build the DB
-     * @param filename Name of the file to read.
-     * @param natom Number of atom corresponding to the simulation. If -1 then use internal value.
-     * If -1 and internal _natom value is also -1 then throw exception.
-     */
-    void readFromFile(std::string filename, unsigned natom = -1);
+  /**
+   * Set Qpt to then acces the mode of this qpt
+   * @param qpt coordinate of the qpt
+   */
+  void setQpt(const vec3d qpt);
 
-    /**
-     * Use a DDB to build the displacement DB
-     * @param ddb the ddb from abinit
-     */
-    void computeFromDDB(Ddb &ddb);
+  /**
+   * Get Qpt to then acces the mode of this qpt later
+   * @param qpt coordinate of the qpt
+   * @result the distance from the first qpt ie "myqpt"-_qpts.begin()
+   */
+  unsigned getQpt(const vec3d qpt) const;
 
-    /**
-     * Load displacement from an EigparserPhonons
-     * @param eigparser the EigparserPhonons containing eigen vectors;
-     */
-    void loadFromEigParserPhonon(EigParserPhonons& eigparser);
+  /**
+   * Get the number of atoms
+   * @return the number of atoms
+   */
+  inline double natom() const { return _natom; }
 
-    /**
-     * Compute linear response to electric field
-     * The direction is given by x y z and the amplitude by A
-     * @param Edir Direction of the electric field
-     * @param A Amplitude of the E field
-     * @param ddb Derivative data base
-     */
-    void linearResponseE(std::vector<double> &Edir, double A, Ddb &ddb);
+  /**
+   * Get all the displacements for a given mode of the activated qpt (_iqpt)
+   * @param imode The ith mode of the _iqpt qpt
+   * @return the starting point to acces de desired mode
+   */
+  std::vector<cplx>::const_iterator getMode(unsigned imode);
 
-    /**
-     * Ask if a qpts is present in the DDB.
-     * @param qpt  coordinate of the qpt
-     */
-    bool hasQpt(const vec3d qpt) const;
+  /**
+   * Get all the displacements for a given mode of the activated qpt (_iqpt)
+   * @param dq is the ith qpt to acces (or internally the distance to
+   * _qpts.begin()
+   * @param imode The ith mode of the _iqpt qpt
+   * @return the starting point to acces de desired mode
+   */
+  std::vector<DispDB::cplx>::const_iterator getMode(unsigned dq,
+                                                    unsigned imode) const;
 
-    /**
-     * Set Qpt to then acces the mode of this qpt
-     * @param qpt coordinate of the qpt
-     */
-    void setQpt(const vec3d qpt);
+  /**
+   * Get the angular moment for a given mode of the activated qpt (_iqpt)
+   * @param imode The ith mode of the _iqpt qpt
+   * @return the starting point to acces de desired angular moment (3
+   * components)
+   */
+  std::vector<double>::const_iterator getAngularMoment(unsigned imode);
 
-    /**
-     * Get Qpt to then acces the mode of this qpt later
-     * @param qpt coordinate of the qpt
-     * @result the distance from the first qpt ie "myqpt"-_qpts.begin()
-     */
-    unsigned getQpt(const vec3d qpt) const;
+  /**
+   * Get all the angular moments for a given mode of the activated qpt (_iqpt)
+   * @param dq is the ith qpt to acces (or internally the distance to
+   * _qpts.begin()
+   * @param imode The ith mode of the _iqpt qpt
+   * @return the starting point to access de angulars moments (x y z x y z x y
+   * z...)
+   */
+  std::vector<double>::const_iterator getAngularMoments(unsigned dq,
+                                                        unsigned imode) const;
 
-    /**
-     * Get the number of atoms
-     * @return the number of atoms
-     */
-    inline double natom() const { return _natom; }
+  /**
+   * Get energy of a given mode
+   * @param imode The ith mode of the _iqpt qpt
+   * @return the energy of the desired mode
+   */
+  double getEnergyMode(unsigned imode);
 
-    /**
-     * Get all the displacements for a given mode of the activated qpt (_iqpt)
-     * @param imode The ith mode of the _iqpt qpt
-     * @return the starting point to acces de desired mode
-     */
-    std::vector<cplx>::const_iterator getMode(unsigned imode);
+  /**
+   * Get energy of a given mode
+   * @param dq is the ith qpt to acces (or internally the distance to
+   * _qpts.begin()
+   * @param imode The ith mode of the _iqpt qpt
+   * @return the energy of the desired mode
+   */
+  double getEnergyMode(unsigned dq, unsigned imode) const;
 
-    /**
-     * Get all the displacements for a given mode of the activated qpt (_iqpt)
-     * @param dq is the ith qpt to acces (or internally the distance to _qpts.begin()
-     * @param imode The ith mode of the _iqpt qpt
-     * @return the starting point to acces de desired mode
-     */
-    std::vector<DispDB::cplx>::const_iterator getMode(unsigned dq, unsigned imode) const;
+  /**
+   * Concatene two objects;
+   * @param disp The disp to add to current object
+   */
+  DispDB& operator+=(const DispDB& disp);
 
-    /**
-     * Get the angular moment for a given mode of the activated qpt (_iqpt)
-     * @param imode The ith mode of the _iqpt qpt
-     * @return the starting point to acces de desired angular moment (3 components)
-     */
-    std::vector<double>::const_iterator getAngularMoment(unsigned imode);
+  const std::vector<vec3d>& getQpts() const;
 
-    /**
-     * Get all the angular moments for a given mode of the activated qpt (_iqpt)
-     * @param dq is the ith qpt to acces (or internally the distance to _qpts.begin()
-     * @param imode The ith mode of the _iqpt qpt
-     * @return the starting point to access de angulars moments (x y z x y z x y z...)
-     */
-    std::vector<double>::const_iterator getAngularMoments(unsigned dq, unsigned imode) const;
+  /**
+   * Print the eigen displacement of the given qpt into the output stream
+   * @param qpt the Qpt tu consider
+   * @param out the output stream to write into
+   */
+  void printModes(const vec3d& qpt, std::ostream& output) const;
 
-    /**
-     * Get energy of a given mode
-     * @param imode The ith mode of the _iqpt qpt
-     * @return the energy of the desired mode
-     */
-    double getEnergyMode(unsigned imode);
-
-    /**
-     * Get energy of a given mode
-     * @param dq is the ith qpt to acces (or internally the distance to _qpts.begin()
-     * @param imode The ith mode of the _iqpt qpt
-     * @return the energy of the desired mode
-     */
-    double getEnergyMode(unsigned dq, unsigned imode) const;
-
-    /**
-     * Concatene two objects;
-     * @param disp The disp to add to current object
-     */
-    DispDB& operator += ( const DispDB& disp );
-
-    const std::vector<vec3d>& getQpts() const;
-
-    /**
-     * Print the eigen displacement of the given qpt into the output stream
-     * @param qpt the Qpt tu consider
-     * @param out the output stream to write into
-     */
-    void printModes(const vec3d &qpt, std::ostream &output) const;
-
-    /**
-     * Print the angular moments of the given qpt into the output stream
-     * @param qpt the Qpt tu consider
-     * @param out the output stream to write into
-     */
-    void printAngularMoments(const vec3d &qpt, std::ostream &output) const;
+  /**
+   * Print the angular moments of the given qpt into the output stream
+   * @param qpt the Qpt tu consider
+   * @param out the output stream to write into
+   */
+  void printAngularMoments(const vec3d& qpt, std::ostream& output) const;
 };
 
 #endif  // DISPDB_HPP

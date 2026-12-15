@@ -1,7 +1,7 @@
 /**
  * @file include/epigenexml.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef EPIGENEXML_HPP
 #define EPIGENEXML_HPP
 
@@ -38,34 +37,30 @@
 
 #include "hist/histdata.hpp"
 
-/** 
- * Handle epigene.xml file format 
+/**
+ * Handle epigene.xml file format
  * Return an error when opening a XML file without XML support.
  */
 
-class Multibinit : public HistData{
+class Multibinit : public HistData {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  Multibinit();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~Multibinit();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    Multibinit();
-
-    /**
-     * Destructor.
-     */
-    virtual ~Multibinit();
-
-    /**
-     * Open a file and read it to fill the data
-     * @param filename Name of the file
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * Open a file and read it to fill the data
+   * @param filename Name of the file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // EPIGENEXML_HPP

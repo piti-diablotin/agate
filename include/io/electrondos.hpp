@@ -1,7 +1,7 @@
 /**
  * @file include/./electrondos.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@uliege.be>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef ELECTRONDOS_HPP
 #define ELECTRONDOS_HPP
 
@@ -36,76 +35,76 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include <string>
 #include <fstream>
+#include <string>
 #include <vector>
 
-/** 
+/**
  *
  */
 class ElectronDos {
+ private:
+  unsigned _prtdos;
+  unsigned _nsppol;
+  unsigned _iatom;
+  unsigned _nenergy;
+  bool _prtdosm;
+  bool _pawDecomposition;
+  double _efermi;
+  std::vector<double> _energies;
+  std::vector<std::vector<double>> _dos;
+  std::vector<std::vector<double>> _integrated;
+  std::vector<std::vector<double>> _lm;
 
-  private :
-    unsigned _prtdos;
-    unsigned _nsppol;
-    unsigned _iatom;
-    unsigned _nenergy;
-    bool _prtdosm;
-    bool _pawDecomposition;
-    double _efermi;
-    std::vector<double> _energies;
-    std::vector<std::vector<double>> _dos;
-    std::vector<std::vector<double>> _integrated;
-    std::vector<std::vector<double>> _lm;
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  ElectronDos();
 
-  protected :
+  /**
+   * Destructor.
+   */
+  virtual ~ElectronDos();
 
-  public :
+  void readFromFile(const std::string& filename);
 
-    /**
-     * Constructor.
-     */
-    ElectronDos();
+  void readFromFile(std::istream& stream);
 
-    /**
-     * Destructor.
-     */
-    virtual ~ElectronDos();
+  bool isProjected() const;
 
-    void readFromFile(const std::string &filename);
+  bool isMResolved() const;
 
-    void readFromFile(std::istream &stream);
+  unsigned prtdos() const;
 
-    bool isProjected() const;
+  unsigned atom() const;
 
-    bool isMResolved() const;
+  unsigned nsppol() const;
 
-    unsigned prtdos() const;
+  double efermi() const;
 
-    unsigned atom() const;
+  unsigned nenergy() const;
 
-    unsigned nsppol() const;
+  enum PAWPart { PW = 0, AE = 1, PS = 2 };
+  enum SOCProj { UU = 0, UD = 1, DU = 2, DD = 3, X = 4, Y = 5, Z = 6 };
+  enum Angular { s = 0, p = 1, d = 2, f = 3, g = 4 };
 
-    double efermi() const;
+  std::vector<double> dos(unsigned isppol,
+                          int tsmear = 0) const;  // prtdos1 prtdos2
 
-    unsigned nenergy() const;
+  std::vector<double> dos(unsigned isppol, Angular angular) const;  // prtdos 3
 
-    enum PAWPart {PW=0,AE=1,PS=2};
-    enum SOCProj {UU=0,UD=1,DU=2,DD=3,X=4,Y=5,Z=6};
-    enum Angular {s=0,p=1,d=2,f=3,g=4};
+  std::vector<double> dos(unsigned isppol, Angular angular,
+                          int magnetic) const;  // prtdos 3
 
-    std::vector<double> dos(unsigned isppol,int tsmear=0) const; // prtdos1 prtdos2
+  std::vector<double> dos(unsigned isppol, Angular angular,
+                          PAWPart part) const;  // prtdos 3
 
-    std::vector<double> dos(unsigned isppol, Angular angular) const; // prtdos 3
+  std::vector<double> dos(SOCProj proj) const;  // prtdos 5
 
-    std::vector<double> dos(unsigned isppol, Angular angular, int magnetic) const; // prtdos 3
-
-    std::vector<double> dos(unsigned isppol, Angular angular, PAWPart part) const; // prtdos 3
-
-    std::vector<double> dos(SOCProj proj) const; // prtdos 5
-
-    std::vector<double> energies() const;
-    bool pawDecomposition() const;
+  std::vector<double> energies() const;
+  bool pawDecomposition() const;
 };
 
 #endif  // ELECTRONDOS_HPP

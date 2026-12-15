@@ -1,7 +1,7 @@
 /**
  * @file include/vaspxml.hpp
  *
- * @brief Read the vasprun.xml file 
+ * @brief Read the vasprun.xml file
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef VASPXML_HPP
 #define VASPXML_HPP
 
@@ -38,34 +37,29 @@
 
 #include "hist/histdatanc.hpp"
 
-/** 
- * Handle vasp.xml file format 
+/**
+ * Handle vasp.xml file format
  * Return an error when opening a XML file without XML support.
  */
 class VaspXML : public HistDataNC {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  VaspXML();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~VaspXML();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    VaspXML();
-
-    /**
-     * Destructor.
-     */
-    virtual ~VaspXML();
-
-    /**
-     * Open a file and read it to fill the data
-     * @param filename Name of the file
-     */
-    virtual void readFromFile(const std::string& filename);
-
+  /**
+   * Open a file and read it to fill the data
+   * @param filename Name of the file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // VASPXML_HPP

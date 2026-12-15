@@ -23,25 +23,28 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
-#include "io/configparser.hpp"
-#include "base/exception.hpp"
-#include "base/typename.hpp"
-#include <vector>
-#include <string>
-#include <sstream>
 #include <iomanip>
-#include "base/utils.hpp"
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "base/exception.hpp"
 #include "base/phys.hpp"
+#include "base/typename.hpp"
+#include "base/utils.hpp"
+#include "io/configparser.hpp"
 
 //
-template<typename T>
-std::vector<T> ConfigParser::getToken(const std::string& token, const unsigned size, Characteristic dim) const {
-  const std::string &content = ( _caseSensitive ? _contentOrig : _content );
-  size_t pos = _content.find(" "+token+" "); // Add space for safety (ntypat != typat)
-  if ( pos == std::string::npos ) {
+template <typename T>
+std::vector<T> ConfigParser::getToken(const std::string& token,
+                                      const unsigned size,
+                                      Characteristic dim) const {
+  const std::string& content = (_caseSensitive ? _contentOrig : _content);
+  size_t pos = _content.find(" " + token +
+                             " ");  // Add space for safety (ntypat != typat)
+  if (pos == std::string::npos) {
     std::string str_tmp = "Input token \"" + token + "\" could not be found";
-    throw EXCEPTION(str_tmp,ConfigParser::ERFOUND);
+    throw EXCEPTION(str_tmp, ConfigParser::ERFOUND);
   }
 
   std::istringstream str_data;
@@ -49,103 +52,102 @@ std::vector<T> ConfigParser::getToken(const std::string& token, const unsigned s
   std::string readToken;
   str_data >> readToken;
   std::vector<T> rvector(size);
-  for ( unsigned i = 0 ; i < size ; ++i ) {
+  for (unsigned i = 0; i < size; ++i) {
     T value;
     std::string str;
     str_data >> str;
     // Try to convert D exp format to E format
     {
       size_t pos(str.find_first_of("Dd"));
-      if (pos != std::string::npos) str[pos] = 'e';
+      if (pos != std::string::npos)
+        str[pos] = 'e';
     }
     try {
-      std::vector<std::string> multiple = utils::explode(str,'*');
-      if ( multiple.size() == 0) { // No multiple
-        throw EXCEPTION("",1);
-      }
-      else if ( multiple.size() == 1) { // No multiple
+      std::vector<std::string> multiple = utils::explode(str, '*');
+      if (multiple.size() == 0) {  // No multiple
+        throw EXCEPTION("", 1);
+      } else if (multiple.size() == 1) {  // No multiple
         value = utils::parseNumber<T>(multiple[0]);
-      }
-      else if ( multiple.size() == 2 ) { // We have a multiplication
+      } else if (multiple.size() == 2) {  // We have a multiplication
         unsigned factor;
-        try{
+        try {
           factor = utils::parseNumber<unsigned>(multiple[0]);
-          if ( factor == 0 ) factor = size;
-        }
-        catch ( Exception &e ) {
-          if ( e.getReturnValue() == 1 )
+          if (factor == 0)
             factor = size;
-          else throw e;
+        } catch (Exception& e) {
+          if (e.getReturnValue() == 1)
+            factor = size;
+          else
+            throw e;
         }
         value = utils::parseNumber<T>(multiple[1]);
-        for ( unsigned time = 1 ; time < factor && i < (size-1); ++time ) {
+        for (unsigned time = 1; time < factor && i < (size - 1); ++time) {
           // factor - 1 insertion since the last on is done at the end.
-          rvector[i++]=value;
+          rvector[i++] = value;
         }
+      } else {
+        throw EXCEPTION("", 2);
       }
-      else {
-        throw EXCEPTION("",2);
-      }
-    }
-    catch ( Exception& e ) {
+    } catch (Exception& e) {
       std::string str_err("Failed to read ");
       int err = ConfigParser::ERTYPE;
-      if ( e.getReturnValue() == 1 ) {
-        str_err +=  TypeName<T>::get() + " value for token \"" + token + "\".";
-        if ( i > 0 ) {
-          str_err += "\nCould only read " + utils::to_string(i) + " data instead of "
-            + utils::to_string(size) + ".";  // long long type for icc to_string
+      if (e.getReturnValue() == 1) {
+        str_err += TypeName<T>::get() + " value for token \"" + token + "\".";
+        if (i > 0) {
+          str_err += "\nCould only read " + utils::to_string(i) +
+                     " data instead of " + utils::to_string(size) +
+                     ".";  // long long type for icc to_string
           err |= ConfigParser::ERDIM;
         }
+      } else if (e.getReturnValue() == 2) {
+        str_err += "expression for token \"" + token + "\".";
       }
-      else if ( e.getReturnValue() == 2 ) {
-        str_err +=  "expression for token \"" + token + "\".";
-      }
-      throw EXCEPTION(str_err,err);
+      throw EXCEPTION(str_err, err);
     }
     rvector[i] = value;
     /*
        if ( str_data.eof() && i != (size-1)) {
        std::string str_err = "Could only read ";
        str_err += utils::to_string(i);
-       str_err += "data for token " + token + " instead of " + utils::to_string(size) + ".";
-       throw EXCEPTION(str_err,ConfigParser::ERDIM);
+       str_err += "data for token " + token + " instead of " +
+       utils::to_string(size) + "."; throw
+       EXCEPTION(str_err,ConfigParser::ERDIM);
        }
        */
   }
   /* Try to read characteristic */
-  if ( dim != NONE && std::is_arithmetic<T>::value ) {
+  if (dim != NONE && std::is_arithmetic<T>::value) {
     str_data >> readToken;
-    if ( !str_data.fail() ) {
+    if (!str_data.fail()) {
       double conversion = 1.;
-      switch( dim ) {
-        case LENGTH :
-          if ( readToken == "angstrom" )
-            conversion = 1./phys::b2A;
+      switch (dim) {
+        case LENGTH:
+          if (readToken == "angstrom")
+            conversion = 1. / phys::b2A;
           break;
-        case ENERGY :
-          if ( readToken == "ev" )
-            conversion = 1./phys::Ha2eV;
+        case ENERGY:
+          if (readToken == "ev")
+            conversion = 1. / phys::Ha2eV;
           break;
-        case NONE :
+        case NONE:
           conversion = 1.;
           break;
       }
-      for ( auto &value : rvector) value *= conversion;
+      for (auto& value : rvector)
+        value *= conversion;
     }
   }
   return rvector;
 }
 
-
 //
-template<typename T>
+template <typename T>
 T ConfigParser::getToken(const std::string& token, Characteristic dim) const {
-  const std::string &content = ( _caseSensitive ? _contentOrig : _content );
-  size_t pos = _content.find(" "+token+" ");
-  if ( pos == std::string::npos ) {
+  const std::string& content = (_caseSensitive ? _contentOrig : _content);
+  size_t pos = _content.find(" " + token + " ");
+  if (pos == std::string::npos) {
     std::string str_tmp = "Input token \"" + token + "\" could not be found";
-    throw EXCEPTION(str_tmp,ConfigParser::ERFOUND);
+    throw EXCEPTION(str_tmp, ConfigParser::ERFOUND);
   }
 
   std::istringstream str_data;
@@ -153,35 +155,35 @@ T ConfigParser::getToken(const std::string& token, Characteristic dim) const {
   std::string readToken;
   str_data >> readToken;
   str_data >> readToken;
-  if ( str_data.fail() ) {
+  if (str_data.fail()) {
     std::string str_err("Failed to read ");
-    str_err +=  TypeName<T>::get() + " value for token \"" + token + "\".";
-    throw EXCEPTION(str_err,ConfigParser::ERTYPE);
+    str_err += TypeName<T>::get() + " value for token \"" + token + "\".";
+    throw EXCEPTION(str_err, ConfigParser::ERTYPE);
   }
   T rvector = utils::parseNumber<T>(readToken);
   /* Try to read characteristic */
-  if ( dim != NONE && std::is_floating_point<T>::value ) {
+  if (dim != NONE && std::is_floating_point<T>::value) {
     str_data >> readToken;
-    if ( !str_data.fail() && !std::is_same<T,bool>::value ) {
+    if (!str_data.fail() && !std::is_same<T, bool>::value) {
       double conversion = 1.;
-      switch( dim ) {
-        case LENGTH :
-          if ( readToken == "angstrom" || readToken == "angst")
-            conversion = 1./phys::b2A;
+      switch (dim) {
+        case LENGTH:
+          if (readToken == "angstrom" || readToken == "angst")
+            conversion = 1. / phys::b2A;
           break;
-        case ENERGY :
-          if ( readToken == "ev" )
-            conversion = 1./phys::Ha2eV;
-          else if ( readToken == "ry" )
-            conversion = phys::Ry2eV/phys::Ha2eV;
-          else if ( readToken == "k" )
-            conversion = phys::K2eV/phys::Ha2eV;
+        case ENERGY:
+          if (readToken == "ev")
+            conversion = 1. / phys::Ha2eV;
+          else if (readToken == "ry")
+            conversion = phys::Ry2eV / phys::Ha2eV;
+          else if (readToken == "k")
+            conversion = phys::K2eV / phys::Ha2eV;
           break;
-        case NONE :
+        case NONE:
           conversion = 1.;
           break;
       }
-      rvector *= (T) conversion;
+      rvector *= (T)conversion;
     }
   }
   /*
@@ -194,13 +196,14 @@ T ConfigParser::getToken(const std::string& token, Characteristic dim) const {
   return rvector;
 }
 
-template<typename T>
-T ConfigParser::getTokenDefault(const std::string& token, const T val, Characteristic dim) const {
+template <typename T>
+T ConfigParser::getTokenDefault(const std::string& token, const T val,
+                                Characteristic dim) const {
   try {
-    return this->getToken<T>(token,dim);
-  }
-  catch (Exception &e) {
-    if ( e.getReturnValue() == ERFOUND ) return val;
+    return this->getToken<T>(token, dim);
+  } catch (Exception& e) {
+    if (e.getReturnValue() == ERFOUND)
+      return val;
     else
       throw e;
   }

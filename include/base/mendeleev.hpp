@@ -26,11 +26,12 @@
 #ifndef MENDELEEV_HPP
 #define MENDELEEV_HPP
 
-#include "base/utils.hpp"
-#include "base/exception.hpp"
-#include <string>
 #include <locale>
 #include <memory>
+#include <string>
+
+#include "base/exception.hpp"
+#include "base/utils.hpp"
 
 #define NELEMT 120
 
@@ -40,53 +41,50 @@ namespace Agate {
  * Basically it contains the name, mass, radius and a color for each specie.
  */
 class Mendeleev {
+ public:
+  /** Define the name of each specie. */
+  static const char name[NELEMT][4];
 
-  public:
+  /** Define the mass of each specie. */
+  double mass[NELEMT];
 
-    /** Define the name of each specie. */
-    static const char name[NELEMT][4];
+  /** Define the color of each specie. */
+  float color[NELEMT][3];
 
-    /** Define the mass of each specie. */
-    double mass[NELEMT];
+  /** Define the radius of each specie. */
+  double radius[NELEMT];
 
-    /** Define the color of each specie. */
-    float color[NELEMT][3];
+  /** Define the covalent radius of each specie. */
+  double rcov[NELEMT];
 
-    /** Define the radius of each specie. */
-    double radius[NELEMT];
+  /**
+   * find the znucl corresponding to a string
+   * @param inname Symbol of the specie to find
+   * @return The znucl value correponding to the name
+   */
+  static unsigned znucl(const std::string& inname);
 
-    /** Define the covalent radius of each specie. */
-    double rcov[NELEMT];
+  /**
+   * find the znucl corresponding to a mass
+   * @param inmass
+   * @return The znucl value correponding to the name
+   */
+  static unsigned znucl(const double inmass);
 
-    /**
-    * find the znucl corresponding to a string
-    * @param inname Symbol of the specie to find
-    * @return The znucl value correponding to the name
-    */
-    static unsigned znucl(const std::string &inname);
+  static Mendeleev& table();
 
-    /**
-    * find the znucl corresponding to a mass
-    * @param inmass
-    * @return The znucl value correponding to the name
-    */
-    static unsigned znucl(const double inmass);
+  Mendeleev(const Mendeleev&) = delete;
+  Mendeleev(Mendeleev&&) = delete;
+  void operator=(const Mendeleev&) = delete;
 
-    static Mendeleev& table();
-
-    Mendeleev(const Mendeleev&) = delete;
-    Mendeleev(Mendeleev&&) = delete;
-    void operator=(const Mendeleev&) = delete;
-
-  private :
-
-    /**
-    * @brief Mendeleev build the basic variables with predefined values;
-    */
-    Mendeleev();
+ private:
+  /**
+   * @brief Mendeleev build the basic variables with predefined values;
+   */
+  Mendeleev();
 };
 
 #define MendeTable Agate::Mendeleev::table()
 
-}
+}  // namespace Agate
 #endif  // MENDELEEV_H PP

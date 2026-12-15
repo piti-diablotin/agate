@@ -1,7 +1,7 @@
 /**
  * @file include/eigparserphbst.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef EIGPARSERPHBST_HPP
 #define EIGPARSERPHBST_HPP
 
@@ -39,32 +38,28 @@
 #include "io/eigparserphonons.hpp"
 #include "io/etsfnc.hpp"
 
-/** 
+/**
  *
  */
 class EigParserPHBST : public EigParserPhonons {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  EigParserPHBST();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~EigParserPHBST();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    EigParserPHBST();
-
-    /**
-     * Destructor.
-     */
-    virtual ~EigParserPHBST();
-
-    /**
-     * File to read to get the eigen value (_EIG file from abinit)
-     * @param filename Name of the _EIG file
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * File to read to get the eigen value (_EIG file from abinit)
+   * @param filename Name of the _EIG file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // EIGPARSERPHBST_HPP

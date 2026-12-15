@@ -1,7 +1,7 @@
 /**
  * @file include/io/procar.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@uliege.be>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef PROCAR_HPP
 #define PROCAR_HPP
 
@@ -38,32 +37,28 @@
 
 #include "io/eigparserelectrons.hpp"
 
-/** 
+/**
  *
  */
 class Procar : public EigParserElectrons {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  Procar();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~Procar();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    Procar();
-
-    /**
-     * Destructor.
-     */
-    virtual ~Procar();
-
-    /**
-     * File to read to get the eigen value (PROCAR from VASP or Abinit)
-     * @param filename Name of the PROCAR file
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * File to read to get the eigen value (PROCAR from VASP or Abinit)
+   * @param filename Name of the PROCAR file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // PROCAR_HPP

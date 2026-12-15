@@ -1,7 +1,7 @@
 /**
  * @file include/./eigparserfatbands.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef EIGPARSERFATBANDS_HPP
 #define EIGPARSERFATBANDS_HPP
 
@@ -38,32 +37,28 @@
 
 #include "io/eigparserelectrons.hpp"
 
-/** 
+/**
  *
  */
 class EigParserFatbands : public EigParserElectrons {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  EigParserFatbands();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~EigParserFatbands();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    EigParserFatbands();
-
-    /**
-     * Destructor.
-     */
-    virtual ~EigParserFatbands();
-
-    /**
-     * File to read to get the eigen value (_FATBANDS.nc file from abinit)
-     * @param filename Name of the _FATBANDS.nc file
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * File to read to get the eigen value (_FATBANDS.nc file from abinit)
+   * @param filename Name of the _FATBANDS.nc file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // EIGPARSERFATBANDS_HPP

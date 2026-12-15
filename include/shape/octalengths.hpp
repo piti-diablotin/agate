@@ -24,7 +24,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef OCTALENGTHS_HPP
 #define OCTALENGTHS_HPP
 
@@ -37,88 +36,89 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include "shape/octahedra.hpp"
 #include <array>
 
-/** 
+#include "shape/octahedra.hpp"
+
+/**
  * This class, although it can be used instead of its parent
  * is designed to calculate the angles around the 3 cartesian axis.
  * Be careful that it does not take into account the primitive cell
  */
 class OctaLengths : public Octahedra {
+ private:
+  std::array<float, 3> _lengths;  ///< The angles around the three axis.
 
-  private :
-    
-    std::array<float,3> _lengths; ///< The angles around the three axis.
+ protected:
+ public:
+  /**
+   * Construct an octahedra around the atom iatom
+   * @param iatom Id of the atom that is at the center of the octahedra
+   * @param natom Total number of atoms to consider.
+   * @param xred The full set of reduce coordinates (should of size 3*natom at
+   * least)
+   * @param xcart The full set of cartesian coordinates (should of size 3*natom
+   * at least)
+   * @param rprim The primitive vectors
+   */
+  OctaLengths(int iatom, int natom, const double* xred, const double* xcart,
+              const double* rprim, bool opengl);
 
-  protected :
+  /**
+   * Copy
+   * @param octa The octahedra to copy
+   */
+  OctaLengths(const OctaLengths& octa);
 
-  public :
+  /**
+   * Move
+   * @param octa The octahedra to move
+   */
+  OctaLengths(OctaLengths&& octa);
 
-    /**
-     * Construct an octahedra around the atom iatom
-     * @param iatom Id of the atom that is at the center of the octahedra
-     * @param natom Total number of atoms to consider.
-     * @param xred The full set of reduce coordinates (should of size 3*natom at least)
-     * @param xcart The full set of cartesian coordinates (should of size 3*natom at least)
-     * @param rprim The primitive vectors
-     */
-    OctaLengths(int iatom, int natom, const double *xred, const double *xcart, const double *rprim, bool opengl);
+  /**
+   * Copy
+   * @param octa The octahedra to move
+   */
+  OctaLengths(const Octahedra& octa);
 
-    /**
-     * Copy
-     * @param octa The octahedra to copy
-     */
-    OctaLengths(const OctaLengths& octa);
+  /**
+   * Move
+   * @param octa The octahedra to move
+   */
+  OctaLengths(Octahedra&& octa);
 
-    /** 
-     * Move
-     * @param octa The octahedra to move
-     */
-    OctaLengths(OctaLengths&& octa);
+  /**
+   * Destructor.
+   */
+  virtual ~OctaLengths();
 
-    /** 
-     * Copy
-     * @param octa The octahedra to move
-     */
-    OctaLengths(const Octahedra& octa);
+  /**
+   * Calculate the length of each axis
+   * @param rprim The primitive vectors used for translation.
+   * @param xcart The full set of coordinates of all atoms.
+   * @param new_atoms A set of the center atom id and 3 floats giving the angles
+   * around x,y and z
+   */
+  virtual void build(const double* rprim, const double* xcart, u3f& new_atoms);
 
-    /** 
-     * Move
-     * @param octa The octahedra to move
-     */
-    OctaLengths(Octahedra&& octa);
+  /**
+   * Access the value of the rotation around x
+   * @return the rotation angle around the x cartesian axis in degree
+   */
+  float a() const { return _lengths[0]; }
 
-    /**
-     * Destructor.
-     */
-    virtual ~OctaLengths();
+  /**
+   * Access the value of the rotation around y
+   * @return the rotation angle around the y cartesian axis in degree
+   */
+  float b() const { return _lengths[1]; }
 
-    /**
-     * Calculate the length of each axis
-     * @param rprim The primitive vectors used for translation.
-     * @param xcart The full set of coordinates of all atoms.
-     * @param new_atoms A set of the center atom id and 3 floats giving the angles around x,y and z
-     */
-    virtual void build(const double *rprim, const double *xcart, u3f &new_atoms) ;
-
-    /**
-     * Access the value of the rotation around x
-     * @return the rotation angle around the x cartesian axis in degree
-     */
-    float a() const { return _lengths[0]; }
-     
-    /**
-     * Access the value of the rotation around y
-     * @return the rotation angle around the y cartesian axis in degree
-     */
-    float b() const { return _lengths[1]; }
-
-    /**
-     * Access the value of the rotation around z
-     * @return the rotation angle around the z cartesian axis in degree
-     */
-    float c() const { return _lengths[2]; }
+  /**
+   * Access the value of the rotation around z
+   * @return the rotation angle around the z cartesian axis in degree
+   */
+  float c() const { return _lengths[2]; }
 };
 
 #endif  // OCTALENGTHS_HPP

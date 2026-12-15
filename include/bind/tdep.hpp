@@ -35,93 +35,92 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include "io/dtset.hpp"
-#include "hist/histdatamd.hpp"
-#include "hist/histdata.hpp"
-#include "base/geometry.hpp"
 #include <memory>
 
+#include "base/geometry.hpp"
+#include "hist/histdata.hpp"
+#include "hist/histdatamd.hpp"
+#include "io/dtset.hpp"
+
 /**
- * Call correctly the TDEP executable if available to compute the phonon spectra of a MD
- * Basically, for the momement only Phonons will be interfaced
+ * Call correctly the TDEP executable if available to compute the phonon spectra
+ * of a MD Basically, for the momement only Phonons will be interfaced
  */
 class Tdep {
+ public:
+  enum Mode { Debug, Normal };
 
-  public :
+ private:
+  Mode _mode;         ///< Mode to run TDEP
+  Dtset _unitcell;    ///< Unit cell to use in TDEP
+  unsigned _bravais;  ///< Bravais lattice of the unit cell
+  int _centering;     ///< F I P A B C -3 -1 0 1 2 3
+  std::unique_ptr<HistDataMD>
+      _supercell;    ///< Trajectory to use to compute the phonons. Only real MD
+                     ///< can be used;
+  unsigned _tbegin;  ///< First time to use
+  unsigned _tend;    ///< Last time to use (excluded)
+  unsigned _step;    ///< Step to use to advance in the Hist file
+  unsigned _order;   ///< Max order to calculate. Default is 2
+  double _rcut;      ///< Radius cutoff for computing shell inside tdep
+  double _rcut3;     ///< Radius cutoff for computing shell inside tdep
+  double _dosSmearing;   ///< DOS smearing energie
+  int _dosQpt[3];        ///< Fine grid for DOS calculation
+  double _temperature;   ///< Temperature of the simulation
+  bool _idealPositions;  ///< Use ideal position (unitcell) instead of average
+                         ///< position for the reference structure
+  std::array<double, 9> _multiplicity;  ///< Holds the multiplicity of the
+                                        ///< supercell with respect to unitcell
+  std::string _outputPrefix;
 
-    enum Mode { Debug, Normal };
+  void computeMultiplicity();
 
-  private :
+ public:
+  /**
+   * Constructor : initializes with empty data.
+   */
+  Tdep();
 
-    Mode                        _mode;      ///< Mode to run TDEP
-    Dtset                       _unitcell;  ///< Unit cell to use in TDEP
-    unsigned                    _bravais;   ///< Bravais lattice of the unit cell
-    int                         _centering; ///< F I P A B C -3 -1 0 1 2 3
-    std::unique_ptr<HistDataMD> _supercell; ///< Trajectory to use to compute the phonons. Only real MD can be used;
-    unsigned                    _tbegin;    ///< First time to use
-    unsigned                    _tend;      ///< Last time to use (excluded)
-    unsigned                    _step;      ///< Step to use to advance in the Hist file
-    unsigned                    _order;     ///< Max order to calculate. Default is 2
-    double                      _rcut;      ///< Radius cutoff for computing shell inside tdep
-    double                      _rcut3;      ///< Radius cutoff for computing shell inside tdep
-    double                      _dosSmearing;  ///< DOS smearing energie
-    int                         _dosQpt[3];    ///< Fine grid for DOS calculation
-    double                      _temperature;  ///< Temperature of the simulation
-    bool                        _idealPositions; ///< Use ideal position (unitcell) instead of average position for the reference structure
-    std::array<double,9>        _multiplicity; ///< Holds the multiplicity of the supercell with respect to unitcell
-    std::string                 _outputPrefix;
+  /**
+   * Destructor : nothing.
+   */
+  ~Tdep();
 
-    void computeMultiplicity();
+  void mode(Mode m);
 
+  void unitcell(Dtset uc);
 
-  public :
+  void unitcell(HistData* hist, unsigned time);
 
-    /**
-     * Constructor : initializes with empty data.
-     */
-    Tdep();
+  void supercell(HistDataMD* hist);
 
-    /**
-     * Destructor : nothing.
-     */
-    ~Tdep();
+  void tbegin(unsigned t);
 
-    void mode(Mode m);
+  void tend(unsigned t);
 
-    void unitcell(Dtset uc);
+  void step(unsigned istep);
 
-    void unitcell(HistData* hist, unsigned time);
+  void order(unsigned order);
 
-    void supercell(HistDataMD* hist);
+  void rcut(double r);
 
-    void tbegin(unsigned t);
-    
-    void tend(unsigned t);
+  void rcut3(double r);
 
-    void step(unsigned istep);
+  void temperature(double t);
 
-    void order(unsigned order);
+  void idealPositions(bool ideal);
 
-    void rcut(double r);
+  void dosParameters(int qpts[3], double smearing);
 
-    void rcut3(double r);
+  void multiplicity(geometry::mat3d m);
 
-    void temperature(double t);
+  void tdep();
 
-    void idealPositions(bool ideal);
+  const Dtset& unitcell() const { return _unitcell; }
 
-    void dosParameters(int qpts[3], double smearing);
+  geometry::mat3d multiplicity() const { return _multiplicity; }
 
-    void multiplicity(geometry::mat3d m);
-
-    void tdep();
-
-    const Dtset& unitcell() const {return _unitcell;}
-
-    geometry::mat3d multiplicity() const {return _multiplicity;}
-
-    std::string outputPrefix() {return _outputPrefix;}
-
+  std::string outputPrefix() { return _outputPrefix; }
 };
 
 #endif  // TDEP_HPP

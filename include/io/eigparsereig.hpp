@@ -1,7 +1,7 @@
 /**
  * @file include/eigparsereig.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef EIGPARSEREIG_HPP
 #define EIGPARSEREIG_HPP
 
@@ -38,32 +37,28 @@
 
 #include "io/eigparserelectrons.hpp"
 
-/** 
+/**
  *
  */
 class EigParserEIG : public EigParserElectrons {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  EigParserEIG();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~EigParserEIG();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    EigParserEIG();
-
-    /**
-     * Destructor.
-     */
-    virtual ~EigParserEIG();
-
-    /**
-     * File to read to get the eigen value (_EIG file from abinit)
-     * @param filename Name of the _EIG file
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * File to read to get the eigen value (_EIG file from abinit)
+   * @param filename Name of the _EIG file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // EIGPARSEREIG_HPP

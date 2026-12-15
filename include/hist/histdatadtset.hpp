@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef HISTDATADTSET_HPP
 #define HISTDATADTSET_HPP
 
@@ -39,71 +38,69 @@
 #include "hist/histdatamd.hpp"
 #include "io/dtset.hpp"
 
-/** 
- * Handle a basic Abinit dtset and convert it to the HistData format 
+/**
+ * Handle a basic Abinit dtset and convert it to the HistData format
  * so the structure can be visualized.
  */
 class HistDataDtset : public HistDataMD {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  HistDataDtset();
 
-  private :
+  /**
+   * Constructor.
+   */
+  HistDataDtset(const Dtset& dtset);
 
-  protected :
+  /**
+   * Destructor.
+   */
+  virtual ~HistDataDtset();
 
-  public :
+  /**
+   * Open a file and read it to fill the data
+   * @param filename Name of the file
+   */
+  virtual void readFromFile(const std::string& filename);
 
-    /**
-     * Constructor.
-     */
-    HistDataDtset();
+  /**
+   * Build the hist type with a dtset
+   * @param filename Name of the file
+   */
+  virtual void buildFromDtset(const Dtset& dtset);
 
-    /**
-     * Constructor.
-     */
-    HistDataDtset(const Dtset& dtset);
+  /**
+   * Dump the full history into the current format
+   * @param filename Name or base name of the file to creat.
+   */
+  // virtual void dump(const std::string& filename) const;
 
-    /**
-     * Destructor.
-     */
-    virtual ~HistDataDtset();
+  /**
+   * Dump the full history into the current format
+   * @param hist a random hist to dump in _HIST format.
+   * @param filename Name or base name of the file to creat.
+   * @param tbegin first time to start with
+   * @param tend Last time (not included) in the dumping
+   */
+  static void dump(const HistData& hist, const std::string& filename,
+                   unsigned tbegin, unsigned tend, unsigned step = 1);
 
-    /**
-     * Open a file and read it to fill the data
-     * @param filename Name of the file
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * Dump the full history into the current format
+   * @param filename Name or base name of the file to creat.
+   * @param tbegin first time to start with
+   * @param tend Last time (not included) in the dumping
+   */
+  virtual void dump(const std::string& filename, unsigned tbegin, unsigned tend,
+                    unsigned step = 1) const;
 
-    /**
-     * Build the hist type with a dtset
-     * @param filename Name of the file
-     */
-    virtual void buildFromDtset(const Dtset& dtset);
+  virtual bool hasEtotal() const { return true; }
 
-    /**
-     * Dump the full history into the current format
-     * @param filename Name or base name of the file to creat.
-     */
-    //virtual void dump(const std::string& filename) const;
-
-    /**
-     * Dump the full history into the current format
-     * @param hist a random hist to dump in _HIST format.
-     * @param filename Name or base name of the file to creat.
-     * @param tbegin first time to start with
-     * @param tend Last time (not included) in the dumping
-     */
-    static void dump(const HistData &hist, const std::string& filename, unsigned tbegin, unsigned tend, unsigned step = 1);
-
-    /**
-     * Dump the full history into the current format
-     * @param filename Name or base name of the file to creat.
-     * @param tbegin first time to start with
-     * @param tend Last time (not included) in the dumping
-     */
-    virtual void dump(const std::string& filename, unsigned tbegin, unsigned tend, unsigned step = 1) const;
-
-    virtual bool hasEtotal() const { return true; }
-
-    virtual bool hasStress() const { return true; }
+  virtual bool hasStress() const { return true; }
 };
 
 #endif  // HISTDATADTSET_HPP

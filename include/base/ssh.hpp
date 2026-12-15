@@ -1,7 +1,7 @@
 /**
  * @file include/base/ssh.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@uliege.be>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef SSH_HPP
 #define SSH_HPP
 
@@ -36,85 +35,84 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include <string>
 #include <cstdint>
+#include <string>
 
-/** 
+/**
  * Small class to list an retrieve file from remote SSH server
  */
 struct ssh_session_struct;
 struct sftp_session_struct;
 
 class Ssh {
-
-  private :
+ private:
 #ifdef HAVE_SSH
-    ssh_session_struct*  _sshSession;
-    sftp_session_struct* _sftpSession;
+  ssh_session_struct* _sshSession;
+  sftp_session_struct* _sftpSession;
 #endif
-    std::string _hostname;
-    std::string _user;
-    std::string _password;
-    int         _port;
-    void getFileSftp(const std::string &filename, std::ostream &destination);
-    uint64_t sizeOfFileSftp(const std::string &filename);
-    void getFileScp(const std::string &filename, std::ostream &destination);
-    uint64_t sizeOfFileScp(const std::string &filename);
+  std::string _hostname;
+  std::string _user;
+  std::string _password;
+  int _port;
+  void getFileSftp(const std::string& filename, std::ostream& destination);
+  uint64_t sizeOfFileSftp(const std::string& filename);
+  void getFileScp(const std::string& filename, std::ostream& destination);
+  uint64_t sizeOfFileScp(const std::string& filename);
 
-  protected :
+ protected:
+  int authenticateNone();
+  int authenticatePubKey();
+  int authenticatePassword();
+  int authenticateInteractive();
+  void createSftp();
 
-    int authenticateNone();
-    int authenticatePubKey();
-    int authenticatePassword();
-    int authenticateInteractive();
-    void createSftp();
+ public:
+  enum Protocol { Sftp, Scp };
 
-  public :
+  /**
+   * Constructor.
+   */
+  Ssh();
 
-    enum Protocol { Sftp, Scp };
+  /**
+   * Constructor.
+   */
+  Ssh(const std::string& host, const std::string& user,
+      const std::string& password, int port = 22);
 
-    /**
-     * Constructor.
-     */
-    Ssh();
+  /**
+   * Copy constructor
+   */
+  Ssh(const Ssh& sftp) = delete;
 
-    /**
-     * Constructor.
-     */
-    Ssh(const std::string &host, const std::string &user, const std::string &password, int port=22);
+  /**
+   * Move constructor
+   */
+  Ssh(Ssh&& sftp) = delete;
 
-    /**
-     * Copy constructor
-     */
-    Ssh(const Ssh& sftp) = delete;
+  /**
+   * Copy opeartor
+   */
+  Ssh& operator=(const Ssh& sftp) = delete;
 
-    /**
-     * Move constructor
-     */
-    Ssh(Ssh&& sftp) = delete;
+  /**
+   * Destructor.
+   */
+  virtual ~Ssh();
 
-    /**
-     * Copy opeartor
-     */
-    Ssh& operator=(const Ssh &sftp) = delete;
+  void setHostname(const std::string& host);
+  void setUsername(const std::string& user);
+  void setPassword(const std::string& password);
+  void setPort(int port);
 
-    /**
-     * Destructor.
-     */
-    virtual ~Ssh();
-
-    void setHostname(const std::string &host);
-    void setUsername(const std::string &user);
-    void setPassword(const std::string &password);
-    void setPort(int port);
-
-    void connect();
-    void disconnect();
-    bool verifyHost(std::string &message);
-    void validateHost();
-    void authenticate();
-    uint64_t sizeOfFile(const std::string &filename, Protocol proto = Scp);
-    void getFile(const std::string &filename, std::ostream &destination, Protocol proto = Scp);
+  void connect();
+  void disconnect();
+  bool verifyHost(std::string& message);
+  void validateHost();
+  void authenticate();
+  uint64_t sizeOfFile(const std::string& filename, Protocol proto = Scp);
+  void getFile(const std::string& filename, std::ostream& destination,
+               Protocol proto = Scp);
 };
 
 #endif  // SSH_HPP

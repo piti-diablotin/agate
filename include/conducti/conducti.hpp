@@ -1,7 +1,7 @@
 /**
  * @file include/conducti/conducti.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@uliege.be>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef CONDUCTI_HPP
 #define CONDUCTI_HPP
 
@@ -36,86 +35,83 @@
 #undef HAVE_CONFIG_H
 #endif
 
+#include "base/unitconverter.hpp"
 #include "conducti/abiopt.hpp"
 #include "io/configparser.hpp"
-#include "base/unitconverter.hpp"
 #include "plot/graph.hpp"
 
-/** 
+/**
  *
  */
 class Conducti {
+ private:
+  enum rangeSelection { NONE, ENERGY, BAND };
 
-  private :
-    enum rangeSelection { NONE, ENERGY, BAND };
+  int _nsppol;
+  int _nomega;
+  double _omegaMin;
+  double _omegaMax;
+  double _smearing;
+  UnitConverter _eunit;
+  UnitConverter _sunit;
 
-    int _nsppol;
-    int _nomega;
-    double _omegaMin;
-    double _omegaMax;
-    double _smearing;
-    UnitConverter _eunit;
-    UnitConverter _sunit;
+  int _bandSelection[4];
+  double _energySelection[4];
+  double _histDelta;
+  double _histBorder[2];
+  rangeSelection _selection;
+  std::vector<double> _omega;
+  std::vector<double> _sigma;
+  std::vector<double> _histogramI;
+  std::vector<double> _histogramJ;
 
-    int _bandSelection[4];
-    double _energySelection[4];
-    double _histDelta;
-    double _histBorder[2];
-    rangeSelection _selection;
-    std::vector<double> _omega;
-    std::vector<double> _sigma;
-    std::vector<double> _histogramI;
-    std::vector<double> _histogramJ;
+ protected:
+  void buildOmega();
+  void buildHistogram(double min, double max, int npoints);
 
-  protected :
+ public:
+  enum TensorIndex { XX, YY, ZZ, YZ, XZ, XY };
 
-    void buildOmega();
-    void buildHistogram(double min, double max, int npoints);
+  /**
+   * Constructor.
+   */
+  Conducti();
 
-  public :
-    enum TensorIndex { XX, YY, ZZ, YZ, XZ, XY };
+  /**
+   * Destructor.
+   */
+  virtual ~Conducti();
 
-    /**
-     * Constructor.
-     */
-    Conducti();
+  void setNOmega(int nomega);
 
-    /**
-     * Destructor.
-     */
-    virtual ~Conducti();
+  void setSmearing(double smearing);
 
-    void setNOmega(int nomega);
+  void setOmegaRange(double omin, double omax);
 
-    void setSmearing(double smearing);
+  void setRange(double eMin1, double eMax1, double eMin2, double eMax2);
 
-    void setOmegaRange(double omin, double omax);
+  void setRange(int bandMin1, int bandMax1, int bandMin2, int bandMax2);
 
-    void setRange(double eMin1, double eMax1, double eMin2, double eMax2);
+  void setUnits(const std::string& eunit, const std::string& sunit);
 
-    void setRange(int bandMin1, int bandMax1, int bandMin2, int bandMax2);
+  const std::vector<double>& omega() const { return _omega; }
 
-    void setUnits(const std::string &eunit, const std::string &sunit);
+  void fullTensor(const AbiOpt& abiopt);
 
-    const std::vector<double>& omega() const { return _omega; }
+  void diagonalTensor(const AbiOpt& abiopt);
 
-    void fullTensor(const AbiOpt &abiopt);
+  void traceTensor(const AbiOpt& abiopt);
 
-    void diagonalTensor(const AbiOpt &abiopt);
+  void printSigma(std::ostream& out);
+  void printHistogram(std::ostream& out);
 
-    void traceTensor(const AbiOpt &abiopt);
+  void setParameters(ConfigParser& parser);
 
-    void printSigma(std::ostream& out);
-    void printHistogram(std::ostream& out);
+  void getResultSigma(Graph::Config& config, bool spin = true);
 
-    void setParameters(ConfigParser &parser);
+  void getResultHistogram(Graph::Config& config);
 
-    void getResultSigma(Graph::Config &config, bool spin=true);
-
-    void getResultHistogram(Graph::Config &config);
-
-    static double getOmegaMax(const AbiOpt &abiopt);
-
+  static double getOmegaMax(const AbiOpt& abiopt);
 };
 
 #endif  // CONDUCTI_HPP

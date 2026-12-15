@@ -1,7 +1,7 @@
 /**
  * @file include/./histdatapolydtset.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef HISTDATAPOLYDTSET_HPP
 #define HISTDATAPOLYDTSET_HPP
 
@@ -38,33 +37,28 @@
 
 #include "hist/histdatadtset.hpp"
 
-/** 
+/**
  *
  */
 class HistDataPolyDtset : public HistDataDtset {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  HistDataPolyDtset();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~HistDataPolyDtset();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    HistDataPolyDtset();
-
-    /**
-     * Destructor.
-     */
-    virtual ~HistDataPolyDtset();
-
-    /**
-     * Open a file and read it to fill the data
-     * @param filename Name of the file
-     */
-    virtual void readFromFile(const std::string& filename);
-
+  /**
+   * Open a file and read it to fill the data
+   * @param filename Name of the file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // HISTDATAPOLYDTSET_HPP

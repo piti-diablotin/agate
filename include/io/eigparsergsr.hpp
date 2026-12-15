@@ -1,7 +1,7 @@
 /**
  * @file include/eigparsergsr.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef GSRPARSERGSR_HPP
 #define GSRPARSERGSR_HPP
 
@@ -38,32 +37,28 @@
 
 #include "io/eigparserelectrons.hpp"
 
-/** 
+/**
  *
  */
 class EigParserGSR : public EigParserElectrons {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  EigParserGSR();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~EigParserGSR();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    EigParserGSR();
-
-    /**
-     * Destructor.
-     */
-    virtual ~EigParserGSR();
-
-    /**
-     * File to read to get the eigen value (_GSR file from abinit)
-     * @param filename Name of the _GSR file
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * File to read to get the eigen value (_GSR file from abinit)
+   * @param filename Name of the _GSR file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // GSRPARSERGSR_HPP

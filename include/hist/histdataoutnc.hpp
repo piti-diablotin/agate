@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef HISTDATAOUTNC_HPP
 #define HISTDATAOUTNC_HPP
 
@@ -38,63 +37,59 @@
 
 #include "hist/histdata.hpp"
 
-/** 
- * Handle _OUT.nc file in NetCDF. 
+/**
+ * Handle _OUT.nc file in NetCDF.
  * Return an error when opening a NC file is not compiled with NetCDF support
  */
 class HistDataOutNC : public HistData {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  HistDataOutNC();
 
-  private :
+  /**
+   * Copy constructor.
+   * @param hist Supposed to be copied
+   */
+  HistDataOutNC(const HistDataOutNC& hist) = delete;
 
-  protected :
+  /**
+   * Move constructor.
+   * @param hist Supposed to be moved
+   */
+  HistDataOutNC(HistDataOutNC&& hist) = delete;
 
-  public :
+  /**
+   * Destructor.
+   */
+  virtual ~HistDataOutNC();
 
-    /**
-     * Constructor.
-     */
-    HistDataOutNC();
+  /**
+   * Assignement operator
+   * @param hist Supposed to be copied
+   * @return The supposed new hist
+   */
+  HistDataOutNC& operator=(const HistDataOutNC& hist) = delete;
 
-    /**
-     * Copy constructor.
-     * @param hist Supposed to be copied
-     */
-    HistDataOutNC(const HistDataOutNC& hist) = delete;
+  /**
+   * Move operator
+   * @param hist Supposed to be moved
+   * @return The supposed new hist
+   */
+  HistDataOutNC& operator=(HistDataOutNC&& hist) = delete;
 
-    /**
-     * Move constructor.
-     * @param hist Supposed to be moved
-     */
-    HistDataOutNC(HistDataOutNC&& hist) = delete;
+  /**
+   * Open a file and read it to fill the data
+   * @param filename Name of the file
+   */
+  virtual void readFromFile(const std::string& filename);
 
-    /**
-     * Destructor.
-     */
-    virtual ~HistDataOutNC();
+  virtual bool hasEtotal() const { return true; }
 
-    /**
-     * Assignement operator
-     * @param hist Supposed to be copied
-     * @return The supposed new hist
-     */
-    HistDataOutNC& operator = (const HistDataOutNC& hist) = delete;
-
-    /**
-     * Move operator
-     * @param hist Supposed to be moved
-     * @return The supposed new hist
-     */
-    HistDataOutNC& operator = (HistDataOutNC&& hist) = delete;
-
-    /**
-     * Open a file and read it to fill the data
-     * @param filename Name of the file
-     */
-    virtual void readFromFile(const std::string& filename);
-
-    virtual bool hasEtotal() const { return true; }
-
-    virtual bool hasStress() const { return true; }
+  virtual bool hasStress() const { return true; }
 };
 
 #endif  // HISTDATAOUTNC_HPP

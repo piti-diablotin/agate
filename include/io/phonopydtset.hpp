@@ -1,7 +1,7 @@
 /**
  * @file include/./phonopydtset.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef PHONOPYDTSET_HPP
 #define PHONOPYDTSET_HPP
 
@@ -41,39 +40,35 @@
 #include "io/yaml.hpp"
 #endif
 
-/** 
+/**
  *
  */
 class PhonopyDtset : public Dtset {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  PhonopyDtset();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~PhonopyDtset();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    PhonopyDtset();
-
-    /**
-     * Destructor.
-     */
-    virtual ~PhonopyDtset();
-
-    /**
-     * Fill a Dtset from an input file.
-     * @param filename The name of the input file to read.
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * Fill a Dtset from an input file.
+   * @param filename The name of the input file to read.
+   */
+  virtual void readFromFile(const std::string& filename);
 
 #ifdef HAVE_YAMLCPP
-    /**
-     * Fill a Dtset from an input file.
-     * @param filename The name of the input file to read.
-     */
-    virtual void readFromYAML(const YAML::Node &doc);
+  /**
+   * Fill a Dtset from an input file.
+   * @param filename The name of the input file to read.
+   */
+  virtual void readFromYAML(const YAML::Node& doc);
 #endif
 };
 

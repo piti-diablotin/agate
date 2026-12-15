@@ -23,39 +23,41 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "io/parser.hpp"
 #include <type_traits>
+
 #include "base/typename.hpp"
+#include "io/parser.hpp"
 
 //
-template<typename T>
+template <typename T>
 T Parser::getOption(std::string option) {
-  static_assert((std::is_arithmetic<T>::value || std::is_base_of<std::string,T>::value),"Typename should arithmetic or a string only");
-  for ( auto& testOpt : _options ) {
-    if ( testOpt._name == option ) {
-      if ( testOpt._hasArg == 1 ) {
+  static_assert(
+      (std::is_arithmetic<T>::value || std::is_base_of<std::string, T>::value),
+      "Typename should arithmetic or a string only");
+  for (auto& testOpt : _options) {
+    if (testOpt._name == option) {
+      if (testOpt._hasArg == 1) {
         std::stringstream str_tmp;
         str_tmp << testOpt._value;
         T rval;
         str_tmp >> rval;
-        if ( str_tmp.fail() ) {
+        if (str_tmp.fail()) {
           std::stringstream str_err;
-          str_err << "Fail to read " << TypeName<T>::get() <<" value for option --" << option; 
+          str_err << "Fail to read " << TypeName<T>::get()
+                  << " value for option --" << option;
           str_err << "/-" << testOpt._letter;
-          throw EXCEPTION(str_err.str(),ERRDIV);
+          throw EXCEPTION(str_err.str(), ERRDIV);
         }
         return rval;
-      }
-      else {
+      } else {
         std::ostringstream str_tmp;
         str_tmp << "Option " << option << " has no argument.";
-        throw EXCEPTION(str_tmp.str(),ERRDIV);
+        throw EXCEPTION(str_tmp.str(), ERRDIV);
       }
     }
   }
   std::ostringstream str_tmp;
   str_tmp << "Unknown option ";
   str_tmp << option;
-  throw EXCEPTION(str_tmp.str(),ERRDIV);
+  throw EXCEPTION(str_tmp.str(), ERRDIV);
 }
-

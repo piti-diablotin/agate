@@ -1,7 +1,7 @@
 /**
  * @file include/base/uriparser.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@uliege.be>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef URIPARSER_HPP
 #define URIPARSER_HPP
 
@@ -38,45 +37,42 @@
 
 #include <string>
 
-/** 
+/**
  *
  */
 class UriParser {
+ public:
+  enum Protocol { Undefined, Http, Https, Sftp, Ftp, Scp };
 
-  public :
-    enum Protocol { Undefined, Http, Https, Sftp, Ftp, Scp };
+ private:
+  Protocol _protocol;
+  int _port;
+  std::string _domain;
+  std::string _user;
+  std::string _password;
+  std::string _path;
 
-  private :
-      Protocol    _protocol;
-      int         _port;
-      std::string _domain;
-      std::string _user;
-      std::string _password;
-      std::string _path;
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  UriParser();
 
-  protected :
+  /**
+   * Destructor.
+   */
+  virtual ~UriParser();
 
-  public :
+  bool parse(const std::string& uri);
 
-    /**
-     * Constructor.
-     */
-    UriParser();
-
-    /**
-     * Destructor.
-     */
-    virtual ~UriParser();
-
-    bool parse(const std::string &uri);
-
-    Protocol getProtocol() const;
-    int getPort() const;
-    std::string getDomain() const;
-    std::string getUser() const;
-    std::string getPassword() const;
-    std::string getPath() const;
-    std::string getFile() const;
+  Protocol getProtocol() const;
+  int getPort() const;
+  std::string getDomain() const;
+  std::string getUser() const;
+  std::string getPassword() const;
+  std::string getPath() const;
+  std::string getFile() const;
 };
 
 #endif  // URIPARSER_HPP

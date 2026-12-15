@@ -1,7 +1,7 @@
 /**
  * @file include/eigparserphonopy.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef EIGPARSERPHONOPY_HPP
 #define EIGPARSERPHONOPY_HPP
 
@@ -38,32 +37,28 @@
 
 #include "io/eigparserphonons.hpp"
 
-/** 
+/**
  *
  */
 class EigParserPhonopy : public EigParserPhonons {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  EigParserPhonopy();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~EigParserPhonopy();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    EigParserPhonopy();
-
-    /**
-     * Destructor.
-     */
-    virtual ~EigParserPhonopy();
-
-    /**
-     * File to read to get the eigen value (_EIG file from abinit)
-     * @param filename Name of the _EIG file
-     */
-    virtual void readFromFile(const std::string& filename);
+  /**
+   * File to read to get the eigen value (_EIG file from abinit)
+   * @param filename Name of the _EIG file
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // EIGPARSERPHONOPY_HPP

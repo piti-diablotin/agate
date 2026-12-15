@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef HISTDATAGSR_HPP
 #define HISTDATAGSR_HPP
 
@@ -38,61 +37,57 @@
 
 #include "hist/histdata.hpp"
 
-/** 
+/**
  * Handle _GSR.nc files in NetCDF format form abinit.
  */
 class HistDataGSR : public HistData {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  HistDataGSR();
 
-  private :
+  /**
+   * Copy constructor.
+   * @param hist Supposed to be copied
+   */
+  HistDataGSR(const HistDataGSR& hist) = delete;
 
-  protected :
+  /**
+   * Move constructor.
+   * @param hist Supposed to be moved
+   */
+  HistDataGSR(HistDataGSR&& hist) = delete;
 
-  public :
+  /**
+   * Destructor.
+   */
+  virtual ~HistDataGSR();
+  /**
+   * Assignement operator
+   * @param hist Supposed to be copied
+   * @return The supposed new hist
+   */
+  HistDataGSR& operator=(const HistDataGSR& hist) = delete;
 
-    /**
-     * Constructor.
-     */
-    HistDataGSR();
+  /**
+   * Move operator
+   * @param hist Supposed to be moved
+   * @return The supposed new hist
+   */
+  HistDataGSR& operator=(HistDataGSR&& hist) = delete;
 
-    /**
-     * Copy constructor.
-     * @param hist Supposed to be copied
-     */
-    HistDataGSR(const HistDataGSR& hist) = delete;
+  /**
+   * Open a file and read it to fill the data
+   * @param filename Name of the file
+   */
+  virtual void readFromFile(const std::string& filename);
 
-    /**
-     * Move constructor.
-     * @param hist Supposed to be moved
-     */
-    HistDataGSR(HistDataGSR&& hist) = delete;
+  virtual bool hasEtotal() const { return true; }
 
-    /**
-     * Destructor.
-     */
-    virtual ~HistDataGSR();
-    /**
-     * Assignement operator
-     * @param hist Supposed to be copied
-     * @return The supposed new hist
-     */
-    HistDataGSR& operator = (const HistDataGSR& hist) = delete;
-
-    /**
-     * Move operator
-     * @param hist Supposed to be moved
-     * @return The supposed new hist
-     */
-    HistDataGSR& operator = (HistDataGSR&& hist) = delete;
-
-    /**
-     * Open a file and read it to fill the data
-     * @param filename Name of the file
-     */
-    virtual void readFromFile(const std::string& filename);
-
-    virtual bool hasEtotal() const { return true; }
-
-    virtual bool hasStress() const { return true; }
+  virtual bool hasStress() const { return true; }
 };
 
 #endif  // HISTDATAGSR_HPP

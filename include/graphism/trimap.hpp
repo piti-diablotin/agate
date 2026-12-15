@@ -1,7 +1,7 @@
 /**
  * @file include/./trimap.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef TRIMAP_HPP
 #define TRIMAP_HPP
 
@@ -36,73 +35,73 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include "graphism/triobj.hpp"
 #include <vector>
 
-/** 
+#include "graphism/triobj.hpp"
+
+/**
  *
  */
 class TriMap : public TriObj {
+ private:
+ protected:
+  _float* _unitColor;  ///< Unit object indices
+  _uint _vboColor;     ///< VBO for vertex[0] and indices[1]
+  int _currentUpoint;  ///< Current number of points along u direction
+  int _currentVpoint;  ///< Current number of points along v direction
+  bool _refresh;       ///< Things must be updated or VBOs are ok ?
 
-  private :
+ public:
+  /**
+   * Constructor.
+   */
+  TriMap(bool opengl);
 
-  protected :
-    _float  *_unitColor;     ///< Unit object indices
-    _uint    _vboColor;      ///< VBO for vertex[0] and indices[1]
-    int _currentUpoint;      ///< Current number of points along u direction 
-    int _currentVpoint;      ///< Current number of points along v direction 
-    bool _refresh;           ///< Things must be updated or VBOs are ok ?
+  /**
+   * Copy
+   */
+  TriMap(const TriMap& map) = delete;
 
-  public :
+  /**
+   * Move
+   */
+  TriMap(TriMap&& map) = delete;
 
-    /**
-     * Constructor.
-     */
-    TriMap(bool opengl);
+  /**
+   * Copy
+   */
+  TriMap& operator=(const TriMap& map) = delete;
 
-    /**
-     * Copy
-     */
-    TriMap(const TriMap& map) = delete;
+  /**
+   * Move
+   */
+  TriMap& operator=(TriMap&& map) = delete;
+  /**
+   * Destructor.
+   */
+  virtual ~TriMap();
 
-    /**
-     * Move
-     */
-    TriMap(TriMap&& map) = delete;
+  using TriObj::genUnit;
+  void genUnit(double* origin, double* udir, double* vdir, int upoint,
+               int vpoint);
 
-    /**
-     * Copy
-     */
-    TriMap& operator = (const TriMap& map) = delete;
+  /**
+   * Draw a map on the screen
+   * The grid must have been set up before with genUnit.
+   * The values in the values array must be between -1 and 1.
+   * @param values The values for each point of the grid.
+   * Values are row ordering if udir is the row direction and vdir the colomn
+   * direction. iteration over vdir is the inner loop.
+   * @param zero A color for the 0 value, each component is between 0 and 1
+   * @param plus A color for the +1 value, each component is between 0 and 1
+   * @param minus A color for the -1 value, each component is between 0 and 1
+   * @param refresh If true, the color buffer is updated with values.
+   */
+  void draw(std::vector<double>& values, float zero[3], float plus[3],
+            float minus[3], bool refresh);
 
-    /**
-     * Move
-     */
-    TriMap& operator = (TriMap&& map) = delete;
-    /**
-     * Destructor.
-     */
-    virtual ~TriMap();
-
-    using TriObj::genUnit;
-    void genUnit(double *origin, double *udir, double *vdir, int upoint, int vpoint);
-
-    /**
-     * Draw a map on the screen
-     * The grid must have been set up before with genUnit.
-     * The values in the values array must be between -1 and 1.
-     * @param values The values for each point of the grid. 
-     * Values are row ordering if udir is the row direction and vdir the colomn direction.
-     * iteration over vdir is the inner loop.
-     * @param zero A color for the 0 value, each component is between 0 and 1
-     * @param plus A color for the +1 value, each component is between 0 and 1
-     * @param minus A color for the -1 value, each component is between 0 and 1
-     * @param refresh If true, the color buffer is updated with values.
-     */
-    void draw(std::vector<double> &values, float zero[3], float plus[3], float minus[3],bool refresh);
-
-    void pop(){;}
-    void push(){;}
+  void pop() { ; }
+  void push() { ; }
 };
 
 #endif  // TRIMAP_HPP

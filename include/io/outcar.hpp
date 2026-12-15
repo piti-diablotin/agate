@@ -23,7 +23,7 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef OUTCAR_HPP 
+#ifndef OUTCAR_HPP
 #define OUTCAR_HPP
 
 #ifdef _WIN32
@@ -35,48 +35,43 @@
 #undef HAVE_CONFIG_H
 #endif
 
-
 #include "io/dtset.hpp"
 
 /**
  * Replace the load function to read the poscar file instead of abinit input
  */
 class Outcar : virtual public Dtset {
+ public:
+  /**
+   * Constructor that builds an empty default Dtset.
+   */
+  Outcar();
 
-  public :
+  /**
+   * Destructor.
+   */
+  ~Outcar();
 
-    /**
-     * Constructor that builds an empty default Dtset.
-     */
-    Outcar();
+  /**
+   * Fill a Dtset from an poscar file.
+   * @param filename The name of the input file to read.
+   */
+  virtual void readFromFile(const std::string& filename);
 
-    /**
-     * Destructor.
-     */
-    ~Outcar();
+  /**
+   * Creat an poscar file with the current Dtset.
+   * Dump the poscar file to the stream
+   * @param out The ostream stream to write into.
+   */
+  virtual void dump(std::ostream& out) const;
 
-    /**
-     * Fill a Dtset from an poscar file.
-     * @param filename The name of the input file to read.
-     */
-    virtual void readFromFile(const std::string& filename);
-
-    /**
-     * Creat an poscar file with the current Dtset.
-     * Dump the poscar file to the stream
-     * @param out The ostream stream to write into.
-     */
-    virtual void dump(std::ostream& out) const;
-
-    /**
-     * Creat an poscar file with the current Dtset.
-     * @param filename The name of the file to be written.
-     */
-    virtual void dump(const std::string& filename) const {
-      Dtset::dump(filename);
-    }
-
-
+  /**
+   * Creat an poscar file with the current Dtset.
+   * @param filename The name of the file to be written.
+   */
+  virtual void dump(const std::string& filename) const {
+    Dtset::dump(filename);
+  }
 };
 
-#endif  //OUTCAR_HPP
+#endif  // OUTCAR_HPP

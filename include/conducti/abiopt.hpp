@@ -1,7 +1,7 @@
 /**
  * @file include/conducti/abiopt.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@uliege.be>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef ABIOPT_HPP
 #define ABIOPT_HPP
 
@@ -36,51 +35,50 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include "io/abihdr.hpp"
 #include <complex>
 
-/** 
+#include "io/abihdr.hpp"
+
+/**
  *
  */
 class AbiOpt {
+ private:
+  AbiHdr _header;  ///< Header from abinit containing all information for
+                   ///< dimension and system
+  std::vector<std::array<std::vector<std::complex<double>>, 3>>
+      _nablas;  ///< Nabla matrix for each kpt and each direction.
+  std::vector<std::vector<double>> _eigens;  ///< Eigen energies for each kpt;
 
-  private :
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  AbiOpt();
 
-    AbiHdr _header; ///< Header from abinit containing all information for dimension and system
-    std::vector<std::array<std::vector<std::complex<double>>,3>> _nablas; ///< Nabla matrix for each kpt and each direction.
-    std::vector<std::vector<double>> _eigens; ///< Eigen energies for each kpt;
+  /**
+   * Read all information from file
+   * @param filename Filename to read nabla operator
+   */
+  void readFromFile(const std::string& filename);
 
-  protected :
+  /**
+   * Destructor.
+   */
+  virtual ~AbiOpt();
 
-  public :
-
-    /**
-     * Constructor.
-     */
-    AbiOpt();
-
-    /**
-     * Read all information from file
-     * @param filename Filename to read nabla operator
-     */
-    void readFromFile(const std::string &filename);
-
-    /**
-     * Destructor.
-     */
-    virtual ~AbiOpt();
-
-    int nsppol() const { return _header.nsppol(); }
-    int nkpt() const { return _header.nkpt(); }
-    double fermie() const { return _header.fermie(); }
-    int nband(int isppol, int ikpt) const;
-    std::vector<double>::const_iterator occ(int isppol, int ikpt) const;
-    const std::vector<double>& eigen(int isppol, int ikpt) const;
-    const std::vector<std::complex<double>>& nabla(int isppol, int ikpt, int idir) const;
-    const geometry::mat3d& rprim() const { return _header.rprim(); }
-    const std::vector<double>& wtk() const { return _header.wtk(); }
-    int mband() const { return _header.mband(); }
-
+  int nsppol() const { return _header.nsppol(); }
+  int nkpt() const { return _header.nkpt(); }
+  double fermie() const { return _header.fermie(); }
+  int nband(int isppol, int ikpt) const;
+  std::vector<double>::const_iterator occ(int isppol, int ikpt) const;
+  const std::vector<double>& eigen(int isppol, int ikpt) const;
+  const std::vector<std::complex<double>>& nabla(int isppol, int ikpt,
+                                                 int idir) const;
+  const geometry::mat3d& rprim() const { return _header.rprim(); }
+  const std::vector<double>& wtk() const { return _header.wtk(); }
+  int mband() const { return _header.mband(); }
 };
 
 #endif  // ABIOPT_HPP

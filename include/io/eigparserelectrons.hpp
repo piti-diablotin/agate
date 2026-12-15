@@ -1,7 +1,7 @@
 /**
  * @file include/./eigparserelectrons.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef EIGPARSERELECTRONS_HPP
 #define EIGPARSERELECTRONS_HPP
 
@@ -36,51 +35,51 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include "io/eigparser.hpp"
-#include "io/dtset.hpp"
 #include <memory>
 
-/** 
+#include "io/dtset.hpp"
+#include "io/eigparser.hpp"
+
+/**
  *
  */
 class EigParserElectrons : public EigParser {
+ private:
+ protected:
+  int _lmax;
+  std::vector<std::vector<double>> _fractions;
+  std::vector<unsigned> _lmMask;
+  std::unique_ptr<Dtset> _dtset;
 
-  private :
+ public:
+  /**
+   * Constructor.
+   */
+  EigParserElectrons();
 
-  protected :
-    int                              _lmax;
-    std::vector<std::vector<double>> _fractions;
-    std::vector<unsigned>            _lmMask;
-    std::unique_ptr<Dtset>           _dtset;
+  /**
+   * Destructor.
+   */
+  virtual ~EigParserElectrons();
 
-  public :
+  /**
+   * Use this function to only display l and m value given in arguement
+   * @param umaskl umask for l number 0 -> _lmax-1
+   * @param umaskm umask for m number -l -> l
+   */
+  void selectLM(int l, std::vector<int>& umaskm);
 
-    /**
-     * Constructor.
-     */
-    EigParserElectrons();
-
-    /**
-     * Destructor.
-     */
-    virtual ~EigParserElectrons();
-
-    /**
-     * Use this function to only display l and m value given in arguement
-     * @param umaskl umask for l number 0 -> _lmax-1
-     * @param umaskm umask for m number -l -> l
-     */
-    void selectLM(int l, std::vector<int> &umaskm);
-
-    /**
-     * Getter color which represent the atom decomposition of the ith band
-     * @param iband The band for which we want the eigen values;
-     * @param ispin Spin of the band we want can only be 1 or 2
-     * @param mask id of atoms that should not be considered if projection is asked
-     * @return the RBG color to be used along this band
-     */
-    std::vector<unsigned> getBandColor(const unsigned iband, const unsigned ispin, std::vector<unsigned> mask = std::vector<unsigned>()) const;
-
+  /**
+   * Getter color which represent the atom decomposition of the ith band
+   * @param iband The band for which we want the eigen values;
+   * @param ispin Spin of the band we want can only be 1 or 2
+   * @param mask id of atoms that should not be considered if projection is
+   * asked
+   * @return the RBG color to be used along this band
+   */
+  std::vector<unsigned> getBandColor(
+      const unsigned iband, const unsigned ispin,
+      std::vector<unsigned> mask = std::vector<unsigned>()) const;
 };
 
 #endif  // EIGPARSERELECTRONS_HPP

@@ -1,7 +1,7 @@
 /**
  * @file include/window/winfake.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef WINFAKE_HPP
 #define WINFAKE_HPP
 
@@ -38,142 +37,149 @@
 
 #include "window/window.hpp"
 
-/** 
+/**
  * Fake window class for command line use
  * No GUI
  */
-class Winfake : public Window{
+class Winfake : public Window {
+ private:
+ protected:
+  /**
+   * Wrappe the getKey function to only have an event from when a key is pressed
+   * until it is released
+   * @param key the key of interest.
+   * @return true if pressed _| and false otherwise
+   */
+  virtual bool getChar(unsigned key);
 
-  private :
+  /**
+   * Wrappe the getKey function to know when a key is pressed currently pressed
+   * @param key the key of interest.
+   * @return true if pressed _| and false otherwise
+   */
+  virtual bool getCharPress(unsigned key);
 
-  protected :
+  /**
+   * Wrappe the getMouse function to only have an event from when a key is
+   * pressed until it is released
+   * @param key the key of interest.
+   * @return true if pressed _| and false otherwise
+   */
+  virtual bool getMouse(unsigned int key) {
+    (void)key;
+    return false;
+  }
 
-    /**
-     * Wrappe the getKey function to only have an event from when a key is pressed until it is released
-     * @param key the key of interest.
-     * @return true if pressed _| and false otherwise
-     */
-    virtual bool getChar(unsigned key);
+  /**
+   * Wrappe the getMousePress function to know if the button is pressed or not.
+   * @param key the key of interest.
+   * @return true if pressed _| and false otherwise
+   */
+  virtual bool getMousePress(unsigned int key) {
+    (void)key;
+    return false;
+  }
 
-    /**
-     * Wrappe the getKey function to know when a key is pressed currently pressed
-     * @param key the key of interest.
-     * @return true if pressed _| and false otherwise
-     */
-    virtual bool getCharPress(unsigned key);
+  /**
+   * Wrappe the get mouse wheel of the window library
+   * @param wheel Get the position of the wheel inside this argument
+   */
+  virtual void getWheelOffset(float& wheel) { (void)wheel; }
 
-    /**
-     * Wrappe the getMouse function to only have an event from when a key is pressed until it is released
-     * @param key the key of interest.
-     * @return true if pressed _| and false otherwise
-     */
-    virtual bool getMouse(unsigned int key) {(void) key; return false;}
+  /**
+   * Wrappe the get mouse position of the window library
+   * @param x absciss of the cursor
+   * @param y ordonnate of the cursor
+   */
+  virtual void getMousePosition(float& x, float& y) {
+    (void)x;
+    (void)y;
+  }
 
-    /**
-     * Wrappe the getMousePress function to know if the button is pressed or not.
-     * @param key the key of interest.
-     * @return true if pressed _| and false otherwise
-     */
-    virtual bool getMousePress(unsigned int key) {(void) key; return false;}
+  /**
+   * Swap the buffers if using several buffers for drawing.
+   */
+  virtual void swapBuffers() { ; }
 
-    /**
-     * Wrappe the get mouse wheel of the window library
-     * @param wheel Get the position of the wheel inside this argument
-     */
-    virtual void getWheelOffset(float &wheel) {(void) wheel;}
+  /**
+   * Poll events in the queue
+   */
+  virtual void pollEvents() { ; }
 
-    /**
-     * Wrappe the get mouse position of the window library
-     * @param x absciss of the cursor
-     * @param y ordonnate of the cursor
-     */
-    virtual void getMousePosition(float &x, float &y) {(void) x;(void) y;}
+  /**
+   * Function to exit the main loop
+   * @return true if loop should finish/
+   */
+  virtual bool exitMainLoop() { return false; }
 
-    /**
-     * Swap the buffers if using several buffers for drawing.
-     */
-    virtual void swapBuffers() {;}
+  /**
+   * Draw the cartesian axis on the left right corner
+   */
+  virtual void drawAxis() { ; }
 
-    /**
-     * Poll events in the queue
-     */
-    virtual void pollEvents() {;}
+ public:
+  /**
+   * Basic stuff to do before anything
+   */
+  static void init();
 
-    /**
-     * Function to exit the main loop
-     * @return true if loop should finish/
-     */
-    virtual bool exitMainLoop() {return false;}
+  /**
+   * Last thing to do before exiting the program
+   */
+  static void end();
 
-    /**
-     * Draw the cartesian axis on the left right corner
-     */
-    virtual void drawAxis() {;}
+  /**
+   * Constructor.
+   */
+  Winfake(pCanvas& canvas, const int width, const int height);
 
+  /**
+   * Copy constructor.
+   */
+  Winfake(const Winfake& win) = delete;
 
-  public :
-    /**
-     * Basic stuff to do before anything
-     */
-    static void init();
+  /**
+   * Move constructor.
+   */
+  Winfake(Winfake&& win) = delete;
 
-    /**
-     * Last thing to do before exiting the program
-     */
-    static void end();
+  /**
+   * Copy operator
+   */
+  Winfake& operator=(const Winfake& win) = delete;
 
-    /**
-     * Constructor.
-     */
-    Winfake(pCanvas &canvas, const int width, const int height);
+  /**
+   * Move operator
+   */
+  Winfake& operator=(Winfake&& win) = delete;
 
-    /**
-     * Copy constructor.
-     */
-    Winfake(const Winfake& win) = delete;
+  /**
+   * Destructor.
+   */
+  virtual ~Winfake() { ; }
 
-    /**
-     * Move constructor.
-     */
-    Winfake(Winfake&& win) = delete;
+  /**
+   * Read some configuration parameters from config file if wanted.
+   * @param filename The file containing the parameters
+   */
+  virtual void setParameters(const std::string& filename);
 
-    /**
-     * Copy operator
-     */
-    Winfake& operator = (const Winfake& win) = delete;
+  /**
+   * Loop of the main application
+   */
+  virtual void loop();
 
-    /**
-     * Move operator
-     */
-    Winfake& operator = (Winfake&& win) = delete;
+  /**
+   * Loop of the main application
+   * @param canvas Address of the canvas to use to plot the animation.
+   */
+  virtual void loopStep();
 
-    /**
-     * Destructor.
-     */
-    virtual ~Winfake() {;}
-
-    /**
-     * Read some configuration parameters from config file if wanted.
-     * @param filename The file containing the parameters
-     */
-    virtual void setParameters(const std::string &filename);
-
-    /**
-     * Loop of the main application
-     */
-    virtual void loop();
-
-    /**
-     * Loop of the main application
-     * @param canvas Address of the canvas to use to plot the animation.
-     */
-    virtual void loopStep();
-
-    /**
-     * Take a snapshot of the current window.
-     * And store the result in the correct format.
-     */
-    virtual void snapshot() {;}
+  /**
+   * Take a snapshot of the current window.
+   * And store the result in the correct format.
+   */
+  virtual void snapshot() { ; }
 };
 
 #endif  // WINFAKE_HPP

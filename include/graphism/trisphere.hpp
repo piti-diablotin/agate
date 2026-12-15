@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef TRISPHERE_HPP
 #define TRISPHERE_HPP
 
@@ -37,85 +36,80 @@
 #endif
 
 #ifdef HAVE_GL
-# ifdef HAVE_GLEXT
-#  define GL_GLEXT_PROTOTYPES
-# endif
-# ifdef __APPLE__
-#  include <OpenGL/gl.h>
-# else
-#  include <GL/gl.h>
-# endif
+#ifdef HAVE_GLEXT
+#define GL_GLEXT_PROTOTYPES
+#endif
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#else
+#include <GL/gl.h>
+#endif
 #endif
 
 #include "graphism/triobj.hpp"
 
-/** 
+/**
  *  Draw spheres with VBO
  */
-class TriSphere : public TriObj{
+class TriSphere : public TriObj {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  TriSphere(bool opengl);
 
+  /**
+   * Copy
+   */
+  TriSphere(const TriSphere& sphere) = delete;
 
-  private :
+  /**
+   * Move
+   */
+  TriSphere(TriSphere&& sphere);
 
-  protected :
+  /**
+   * Copy
+   */
+  TriSphere& operator=(const TriSphere& sphere) = delete;
 
-  public :
+  /**
+   * Move
+   */
+  TriSphere& operator=(TriSphere&& sphere) = delete;
 
-    /**
-     * Constructor.
-     */
-    TriSphere(bool opengl);
+  /**
+   * Destructor.
+   */
+  virtual ~TriSphere();
 
-    /**
-     * Copy
-     */
-    TriSphere(const TriSphere& sphere) = delete;
+  /**
+   * Generate the template sphere of 1.0 radius.
+   */
+  void genUnit();
 
-    /**
-     * Move
-     */
-    TriSphere(TriSphere&& sphere);
+  /**
+   * Draw a sphere or compute it and store it
+   * @param pos The position of the sphere
+   * @param color The color of the sphere
+   * @param radius The radius of the sphere
+   */
+  virtual void draw(const _float pos[3], const _float color[3],
+                    const _float radius);
 
-    /**
-     * Copy
-     */
-    TriSphere& operator = (const TriSphere& sphere) = delete;
+  /**
+   * Pop method to do something if needed
+   * It flush data if some are not drawn and release VBO if used
+   */
+  virtual void pop();
 
-    /**
-     * Move
-     */
-    TriSphere& operator = (TriSphere&& sphere) = delete;
-
-    /**
-     * Destructor.
-     */
-    virtual ~TriSphere();
-
-    /**
-     * Generate the template sphere of 1.0 radius.
-     */
-    void genUnit();
-
-    /**
-     * Draw a sphere or compute it and store it
-     * @param pos The position of the sphere
-     * @param color The color of the sphere
-     * @param radius The radius of the sphere
-     */
-    virtual void draw(const _float pos[3], const _float color[3], const _float radius);
-
-    /**
-     * Pop method to do something if needed
-     * It flush data if some are not drawn and release VBO if used
-     */
-    virtual void pop();
-
-    /**
-     * Push method to do something if needed
-     * Load the VBO if used.
-     */
-    virtual void push();
-
+  /**
+   * Push method to do something if needed
+   * Load the VBO if used.
+   */
+  virtual void push();
 };
 
 #endif  // TRISPHERE_HPP

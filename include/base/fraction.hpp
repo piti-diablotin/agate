@@ -1,7 +1,7 @@
 /**
  * @file include/./fraction.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@uliege.be>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef FRACTION_HPP
 #define FRACTION_HPP
 
@@ -36,61 +35,59 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include <string>
 #include <ostream>
+#include <string>
 
-/** 
+/**
  *
  */
 class Fraction {
+ private:
+  int _numerator;
+  int _denominator;
+  double _float;
 
-  private :
-    int _numerator;
-    int _denominator;
-    double _float;
+ protected:
+  static constexpr int primes[25] = {2,  3,  5,  7,  11, 13, 17, 19, 23,
+                                     29, 31, 37, 41, 43, 47, 53, 59, 61,
+                                     67, 71, 73, 79, 83, 89, 97};
 
-  protected :
+  static int inverse(double val);
 
-    static constexpr int primes[25] = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97};
+  static int digits(double val);
 
-    static int inverse(double val);
+  static int pgcd(int a, int b);
 
-    static int digits(double val);
+  void compute();
 
-    static int pgcd(int a, int b);
+ public:
+  /**
+   * Constructor.
+   */
+  Fraction();
 
-    void compute();
+  /**
+   * Constructor.
+   */
+  Fraction(int num, int denom);
 
-  public :
+  /**
+   * Constructor.
+   */
+  Fraction(double val);
 
-    /**
-     * Constructor.
-     */
-    Fraction();
+  /**
+   * Destructor.
+   */
+  virtual ~Fraction();
 
-    /**
-     * Constructor.
-     */
-    Fraction(int num, int denom);
+  /**
+   * Transform the fraction to a nice string
+   * @return a string containing the well-formated fraction
+   */
+  std::string toString() const;
 
-    /**
-     * Constructor.
-     */
-    Fraction(double val);
-
-    /**
-     * Destructor.
-     */
-    virtual ~Fraction();
-
-    /**
-     * Transform the fraction to a nice string
-     * @return a string containing the well-formated fraction
-     */
-    std::string toString() const;
-
-    friend std::ostream& operator<<(std::ostream& stream, const Fraction& frac);
-
+  friend std::ostream& operator<<(std::ostream& stream, const Fraction& frac);
 };
 
 #endif  // FRACTION_HPP

@@ -23,7 +23,7 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef POSCAR_HPP 
+#ifndef POSCAR_HPP
 #define POSCAR_HPP
 
 #ifdef _WIN32
@@ -35,71 +35,69 @@
 #undef HAVE_CONFIG_H
 #endif
 
-
 #include "io/dtset.hpp"
 
 /**
  * Replace the load function to read the poscar file instead of abinit input
  */
 class Poscar : public Dtset {
+ private:
+  std::string _title;  ///< First line of the POSCAR file
+  std::string _names;  ///< If present, the line before the number of each type
+                       ///< of atoms.
 
-  private :
-    std::string    _title;    ///< First line of the POSCAR file
-    std::string    _names;    ///< If present, the line before the number of each type of atoms.
+ public:
+  /**
+   * Constructor that builds an empty default Dtset.
+   */
+  Poscar();
 
-  public :
+  /**
+   * Constructor that builds a dtset from a _HIST file taken the itime
+   * structure.
+   * @param hist HistData structure that contains a MD simulation or just one
+   * shot.
+   * @param itime Time to use from the hist to build the poscar
+   */
+  Poscar(const HistData& hist, const unsigned itime = 0);
 
-    /**
-     * Constructor that builds an empty default Dtset.
-     */
-    Poscar();
+  /**
+   * Constructor that builds a Poscar based on a Dtset.
+   * @param dtset the Data set to copy
+   */
+  explicit Poscar(const Dtset& dtset);
 
-    /**
-     * Constructor that builds a dtset from a _HIST file taken the itime structure.
-     * @param hist HistData structure that contains a MD simulation or just one shot.
-     * @param itime Time to use from the hist to build the poscar
-     */
-    Poscar(const HistData& hist, const unsigned itime = 0);
+  /**
+   * Copy a Poscar based on a Dtset.
+   * @param dtset the Data set to copy
+   */
+  Poscar& operator=(const Dtset& dtset);
 
-    /**
-     * Constructor that builds a Poscar based on a Dtset.
-     * @param dtset the Data set to copy
-     */
-    explicit Poscar(const Dtset& dtset);
+  /**
+   * Destructor.
+   */
+  ~Poscar();
 
-    /**
-     * Copy a Poscar based on a Dtset.
-     * @param dtset the Data set to copy
-     */
-    Poscar& operator = (const Dtset& dtset);
+  /**
+   * Fill a Dtset from an poscar file.
+   * @param filename The name of the input file to read.
+   */
+  virtual void readFromFile(const std::string& filename);
 
-    /**
-     * Destructor.
-     */
-    ~Poscar();
+  /**
+   * Creat an poscar file with the current Dtset.
+   * Dump the poscar file to the stream
+   * @param out The ostream stream to write into.
+   */
+  virtual void dump(std::ostream& out) const;
 
-    /**
-     * Fill a Dtset from an poscar file.
-     * @param filename The name of the input file to read.
-     */
-    virtual void readFromFile(const std::string& filename);
-
-    /**
-     * Creat an poscar file with the current Dtset.
-     * Dump the poscar file to the stream
-     * @param out The ostream stream to write into.
-     */
-    virtual void dump(std::ostream& out) const;
-
-    /**
-     * Creat an poscar file with the current Dtset.
-     * @param filename The name of the file to be written.
-     */
-    virtual void dump(const std::string& filename) const {
-      Dtset::dump(filename);
-    }
-
-
+  /**
+   * Creat an poscar file with the current Dtset.
+   * @param filename The name of the file to be written.
+   */
+  virtual void dump(const std::string& filename) const {
+    Dtset::dump(filename);
+  }
 };
 
-#endif  //POSCAR_HPP
+#endif  // POSCAR_HPP

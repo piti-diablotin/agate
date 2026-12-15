@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef EIGEN_HPP
 #define EIGEN_HPP
 
@@ -37,26 +36,25 @@
 #endif
 
 #ifdef HAVE_EIGEN
-#  ifdef __GNUC__
-#    if __GNUC__ >= 4
-#      if __GNUC_MINOR__ >= 6
-#        pragma GCC diagnostic push
-#        pragma GCC diagnostic ignored "-Weffc++"
-#      endif
-#    endif
-#    pragma GCC system_header
-#  endif
+#ifdef __GNUC__
+#if __GNUC__ >= 4
+#if __GNUC_MINOR__ >= 6
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Weffc++"
+#endif
+#endif
+#pragma GCC system_header
+#endif
 
 #include <Eigen/Dense>
 
-#  ifdef __GNUC__
-#    if __GNUC__ >= 4
-#      if __GNUC_MINOR__ >= 6
-#        pragma GCC diagnostic pop
-#      endif
-#    endif
-#  endif
+#ifdef __GNUC__
+#if __GNUC__ >= 4
+#if __GNUC_MINOR__ >= 6
+#pragma GCC diagnostic pop
 #endif
-
+#endif
+#endif
+#endif
 
 #endif  // EIGEN_HPP

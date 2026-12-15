@@ -35,7 +35,6 @@
 #undef HAVE_CONFIG_H
 #endif
 
-
 #include <iostream>
 #include <string>
 #include <vector>
@@ -46,10 +45,10 @@
  * It is redundante with the struct option that will be used later.
  */
 typedef struct {
-  bool        _isSet;        ///< true if user defines this options.
+  bool _isSet;               ///< true if user defines this options.
   std::string _name;         ///< Long name.
-  char        _letter;       ///< Short name.
-  int         _hasArg;       ///< Do we expect an arguement.
+  char _letter;              ///< Short name.
+  int _hasArg;               ///< Do we expect an arguement.
   std::string _value;        ///< Value of the argument.
   std::string _description;  ///< Value of the argument.
 } myOption;
@@ -57,122 +56,121 @@ typedef struct {
 /**
  * Parser for the input command line.
  */
-class Parser{
+class Parser {
+ private:
+  int _argc;            ///< Number of input arguments.
+  char** _argv;         ///< List of the input arguments.
+  std::string _binary;  ///< Name of the executable.
+  char _empty;          ///< Count for arguments with no shortcut.
 
-  private:
+  std::vector<myOption> _options;  ///< List of all options that can be parsed.
 
-    int         _argc;            ///< Number of input arguments.
-    char**      _argv;            ///< List of the input arguments.
-    std::string _binary;          ///< Name of the executable.
-    char        _empty;           ///< Count for arguments with no shortcut.
+ public:
+  static const int ERCAL =
+      (1 << 0);  ///< Error number returned if wrong input line.
+  static const int EROPT =
+      (1 << 1);  ///< Error number returned if unknown option.
+  static const int ERARG =
+      (1 << 2);  ///< Error number returned if wrong argument or not usable.
 
-    std::vector<myOption> _options; ///< List of all options that can be parsed.
+  /**
+   * Construct instance from input argc and argv.
+   * @param argc number of parameters.
+   * @param argv list of parameters.
+   */
+  Parser(int argc, char** argv);
 
+  /**
+   * Copy a parser object.
+   * @param parser The object to copy.
+   */
+  Parser(const Parser& parser) = delete;
 
+  /**
+   * Copy a parser object.
+   * @param parser The object to copy.
+   * @return Can not be created.
+   */
+  Parser& operator=(const Parser& parser) = delete;
 
-  public:
+  /**
+   * Do nothing
+   */
+  ~Parser();
 
-    static const int ERCAL = (1<<0); ///< Error number returned if wrong input line. 
-    static const int EROPT = (1<<1); ///< Error number returned if unknown option.
-    static const int ERARG = (1<<2); ///< Error number returned if wrong argument or not usable.
+  /**
+   * Process the input command line.
+   */
+  void parse();
 
+  /**
+   * Add an option to the list that can be read from command line
+   * This option will have no argument.
+   * It is a boolean.
+   * @param name Long name that can be used on command line
+   * @param letter Short name (a letter) that can be used on command line
+   * @param description Brief for the help
+   */
+  void setOption(std::string name, char letter, const std::string description);
 
-    /**
-     * Construct instance from input argc and argv.
-     * @param argc number of parameters.
-     * @param argv list of parameters.
-     */
-    Parser(int argc, char **argv);
+  /**
+   * Add an option to the list that can be read from command line
+   * This option will have no argument and no shortcut.
+   * It is a boolean.
+   * @param name Long name that can be used on command line
+   * @param description Brief for the help
+   */
+  void setOption(std::string name, const std::string description);
 
-    /**
-     * Copy a parser object.
-     * @param parser The object to copy.
-     */
-    Parser(const Parser& parser) = delete;
-    
-    /**
-     * Copy a parser object.
-     * @param parser The object to copy.
-     * @return Can not be created.
-     */
-    Parser& operator = (const Parser& parser) = delete;
+  /**
+   * Add an option to the list that can be read from command line
+   * This option will have an argument.
+   * @param name Long name that can be used on command line
+   * @param letter Short name (a letter) that can be used on command line
+   * @param defaultValue Default value as a string no matter the desired type.
+   * @param description Brief for the help
+   */
+  void setOption(std::string name, char letter, std::string defaultValue,
+                 const std::string description);
 
-    /**
-     * Do nothing
-     */
-    ~Parser();
+  /**
+   * Add an option to the list that can be read from command line
+   * This option will have an argument and no shortcut.
+   * @param name Long name that can be used on command line
+   * @param defaultValue Default value as a string no matter the desired type.
+   * @param description Brief for the help
+   */
+  void setOption(std::string name, std::string defaultValue,
+                 const std::string description);
 
-    /**
-     * Process the input command line.
-     */
-    void parse();
+  /**
+   * Get the option from command line.
+   * @param option Name of the option.
+   * @result If option has an argument then return it as template T.
+   */
+  template <class T>
+  T getOption(std::string option);
 
-    /**
-     * Add an option to the list that can be read from command line
-     * This option will have no argument.
-     * It is a boolean.
-     * @param name Long name that can be used on command line
-     * @param letter Short name (a letter) that can be used on command line
-     * @param description Brief for the help
-     */
-    void setOption(std::string name, char letter, const std::string description);
+  /**
+   * Get the option from command line.
+   * @param option Name of the option.
+   * @result If option has no argument, return true if on command line or false.
+   */
+  bool isSetOption(std::string option);
 
-    /**
-     * Add an option to the list that can be read from command line
-     * This option will have no argument and no shortcut.
-     * It is a boolean.
-     * @param name Long name that can be used on command line
-     * @param description Brief for the help
-     */
-    void setOption(std::string name, const std::string description);
-
-    /**
-     * Add an option to the list that can be read from command line
-     * This option will have an argument.
-     * @param name Long name that can be used on command line
-     * @param letter Short name (a letter) that can be used on command line
-     * @param defaultValue Default value as a string no matter the desired type.
-     * @param description Brief for the help
-     */
-    void setOption(std::string name, char letter, std::string defaultValue, const std::string description);
-
-    /**
-     * Add an option to the list that can be read from command line
-     * This option will have an argument and no shortcut.
-     * @param name Long name that can be used on command line
-     * @param defaultValue Default value as a string no matter the desired type.
-     * @param description Brief for the help
-     */
-    void setOption(std::string name, std::string defaultValue, const std::string description);
-
-    /**
-     * Get the option from command line.
-     * @param option Name of the option.
-     * @result If option has an argument then return it as template T.
-     */
-    template <class T>
-    T getOption(std::string option);
-
-    /**
-     * Get the option from command line.
-     * @param option Name of the option.
-     * @result If option has no argument, return true if on command line or false.
-     */
-    bool isSetOption(std::string option);
-
-    /**
-     * Print the usage message to ostream.
-     * @param out The out stream.
-     * @param parser The object to print.
-     */
-    friend std::ostream& operator << (std::ostream& out, const Parser& parser);
+  /**
+   * Print the usage message to ostream.
+   * @param out The out stream.
+   * @param parser The object to print.
+   */
+  friend std::ostream& operator<<(std::ostream& out, const Parser& parser);
 };
 
-template<>
+template <>
 bool Parser::getOption(std::string option);
 
-template<>
+template <>
 std::string Parser::getOption(std::string option);
 
 #include "io/parser.hxx"
-#endif // PARSER_HPP
+#endif  // PARSER_HPP

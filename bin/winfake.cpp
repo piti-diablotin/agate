@@ -1,7 +1,7 @@
 /**
  * @file src/window/winfake.cpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,70 +23,68 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #include "winfake.hpp"
 #ifdef HAVE_READLINE
-#include <readline/readline.h>
 #include <readline/history.h>
+#include <readline/readline.h>
 #endif
 
-Winfake::Winfake(pCanvas &canvas, const int width, const int height) : Window(canvas,width,height) 
-{
-}
+Winfake::Winfake(pCanvas& canvas, const int width, const int height)
+    : Window(canvas, width, height) {}
 
 //
-//Winfake::~Winfake() {
+// Winfake::~Winfake() {
 //  ;
 //}
 
-void Winfake::init() {
-}
+void Winfake::init() {}
 
-void Winfake::end() {
-}
+void Winfake::end() {}
 
 void Winfake::loop() {
   _render._isOk = true;
-  if ( _canvas.get() == nullptr )
+  if (_canvas.get() == nullptr)
     throw EXCEPTION("Canvas is not allocated !", ERRABT);
-  _optionb["view_time"] = (_canvas->ntime()>1);
-  _optionf["distance"] = 1.1f*_canvas->typicalDim();
+  _optionb["view_time"] = (_canvas->ntime() > 1);
+  _optionf["distance"] = 1.1f * _canvas->typicalDim();
 
-  while( _optioni["shouldExit"]==0 ) {
+  while (_optioni["shouldExit"] == 0) {
     this->loopStep();
   }
 }
 
 //
-void Winfake::setParameters(const std::string &filename) {
-  try { 
-    if ( filename == "" ) return;
-    std::ifstream file(filename,std::ios::in);
+void Winfake::setParameters(const std::string& filename) {
+  try {
+    if (filename == "")
+      return;
+    std::ifstream file(filename, std::ios::in);
 
-    if ( !file ) throw EXCEPTION(std::string("Unable to open file ")+filename,ERRDIV);
+    if (!file)
+      throw EXCEPTION(std::string("Unable to open file ") + filename, ERRDIV);
 
     std::string opt(":wait 1");
-    for ( unsigned i = 0 ; i < opt.size() ; ++i )
+    for (unsigned i = 0; i < opt.size(); ++i)
       _inputChar.push((unsigned int)opt[i]);
     _inputChar.push((unsigned int)'\n');
-    for ( std::string line ; std::getline(file,line) ; ) {
+    for (std::string line; std::getline(file, line);) {
       size_t pos_com = line.find_first_of("#");
-      if ( pos_com != std::string::npos ) {
+      if (pos_com != std::string::npos) {
         line.resize(pos_com);
       }
-      for ( unsigned i = 0 ; i < line.size() ; ++i )
+      for (unsigned i = 0; i < line.size(); ++i)
         _inputChar.push((unsigned int)line[i]);
       _inputChar.push((unsigned int)'\n');
     }
-  }
-  catch ( Exception &e ) {
+  } catch (Exception& e) {
     throw e;
   }
 }
 
 //
 void Winfake::loopStep() {
-  if ( _canvas.get() == nullptr ) return;
+  if (_canvas.get() == nullptr)
+    return;
   std::stringstream info;
 
   // Process input
@@ -95,23 +93,28 @@ void Winfake::loopStep() {
   const float camx = 0.;
   const float camy = 0.;
   const float camz = 0.;
-  _canvas->refresh({{camx,camy,camz}},_render);
-  if ( !_canvas->isPaused() )
+  _canvas->refresh(
+      {
+          {camx, camy, camz}
+  },
+      _render);
+  if (!_canvas->isPaused())
     _canvas->switchPause();
 
-  if ( _optioni["shouldExit"]==0 && _inputChar.empty() ) {
+  if (_optioni["shouldExit"] == 0 && _inputChar.empty()) {
     std::string inputString;
 #ifdef HAVE_READLINE
-    char *input = readline(" >> ");
-    //if (strlen(input)>0) add_history(input);
+    char* input = readline(" >> ");
+    // if (strlen(input)>0) add_history(input);
     inputString = input;
-    if (input) free(input);
+    if (input)
+      free(input);
 #else
     std::cout << " >> ";
-    std::getline(std::cin,inputString);
+    std::getline(std::cin, inputString);
 #endif
 
-    for ( unsigned i = 0 ; i < inputString.size() ; ++i )
+    for (unsigned i = 0; i < inputString.size(); ++i)
       _inputChar.push((unsigned int)inputString[i]);
     _inputChar.push((unsigned int)'\n');
   }
@@ -119,12 +122,12 @@ void Winfake::loopStep() {
 
 //
 bool Winfake::getChar(unsigned key) {
-  (void) key;
+  (void)key;
   return false;
 }
 
 //
 bool Winfake::getCharPress(unsigned key) {
-  (void) key;
+  (void)key;
   return false;
 }

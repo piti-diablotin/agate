@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef TRICLOUD_HPP
 #define TRICLOUD_HPP
 
@@ -37,88 +36,85 @@
 #endif
 
 #ifdef HAVE_GL
-# ifdef HAVE_GLEXT
-#  define GL_GLEXT_PROTOTYPES
-# endif
-# ifdef __APPLE__
-#  include <OpenGL/gl.h>
-# else
-#  include <GL/gl.h>
-# endif
+#ifdef HAVE_GLEXT
+#define GL_GLEXT_PROTOTYPES
+#endif
+#ifdef __APPLE__
+#include <OpenGL/gl.h>
+#else
+#include <GL/gl.h>
+#endif
 #endif
 
 #include "graphism/trisphere.hpp"
 
-/** 
+/**
  *  Draw a cloud of points with VBO
  */
 class TriCloud : public TriSphere {
+ private:
+  static const unsigned int _nmax = 500000;
 
+ protected:
+  _float* _unitColor;  ///< Unit object indices
+  _uint _vboColor;     ///< VBO for vertex[0] and indices[1]
 
-  private :
-    static const unsigned int _nmax = 500000;
+ public:
+  /**
+   * Constructor.
+   */
+  TriCloud(bool opengl);
 
-  protected :
-    _float  *_unitColor;     ///< Unit object indices
-    _uint    _vboColor;       ///< VBO for vertex[0] and indices[1]
+  /**
+   * Copy
+   */
+  TriCloud(const TriCloud& cloud) = delete;
 
-  public :
+  /**
+   * Move
+   */
+  TriCloud(TriCloud&& cloud);
 
-    /**
-     * Constructor.
-     */
-    TriCloud(bool opengl);
+  /**
+   * Copy
+   */
+  TriCloud& operator=(const TriCloud& cloud) = delete;
 
-    /**
-     * Copy
-     */
-    TriCloud(const TriCloud& cloud) = delete;
+  /**
+   * Move
+   */
+  TriCloud& operator=(TriCloud&& cloud) = delete;
 
-    /**
-     * Move
-     */
-    TriCloud(TriCloud&& cloud);
+  /**
+   * Destructor.
+   */
+  virtual ~TriCloud();
 
-    /**
-     * Copy
-     */
-    TriCloud& operator = (const TriCloud& cloud) = delete;
+  /**
+   * Generate the template cloud of 1.0 radius.
+   */
+  void genUnit();
 
-    /**
-     * Move
-     */
-    TriCloud& operator = (TriCloud&& cloud) = delete;
+  /**
+   * Draw a sphere or compute it and store it
+   * @param pos The position of the sphere
+   * @param color The color of the sphere
+   * @param radius The radius of the sphere
+   */
+  virtual void draw(const _float pos[3], const _float color[3],
+                    const _float radius);
 
-    /**
-     * Destructor.
-     */
-    virtual ~TriCloud();
+  /**
+   * Pop method to do something if needed
+   * It flush data if some are not drawn and release VBO if used
+   */
+  virtual void pop();
 
-    /**
-     * Generate the template cloud of 1.0 radius.
-     */
-    void genUnit();
-
-    /**
-     * Draw a sphere or compute it and store it
-     * @param pos The position of the sphere
-     * @param color The color of the sphere
-     * @param radius The radius of the sphere
-     */
-    virtual void draw(const _float pos[3], const _float color[3], const _float radius);
-
-    /**
-     * Pop method to do something if needed
-     * It flush data if some are not drawn and release VBO if used
-     */
-    virtual void pop();
-
-    /**
-     * Push method to do something if needed
-     * Load the VBO if used.
-     */
-    virtual void push();
-
+  /**
+   * Push method to do something if needed
+   * Load the VBO if used.
+   */
+  virtual void push();
 };
 
 #endif  // TRICLOUD_HPP

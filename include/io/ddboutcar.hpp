@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef DDBOUTCAR_HPP
 #define DDBOUTCAR_HPP
 
@@ -39,33 +38,28 @@
 #include "io/ddb.hpp"
 #include "io/outcar.hpp"
 
-/** 
+/**
  *
  */
 class DdbOutcar : public Outcar, public Ddb {
+ private:
+ protected:
+ public:
+  /**
+   * Constructor.
+   */
+  DdbOutcar();
 
-  private :
+  /**
+   * Destructor.
+   */
+  virtual ~DdbOutcar();
 
-  protected :
-
-  public :
-
-    /**
-     * Constructor.
-     */
-    DdbOutcar();
-
-    /**
-     * Destructor.
-     */
-    virtual ~DdbOutcar();
-
-    /**
-     * Fill a DDB with the content of a file.
-     * @param filename The name of the input file to read.
-     */
-    virtual void readFromFile(const std::string& filename);
-
+  /**
+   * Fill a DDB with the content of a file.
+   * @param filename The name of the input file to read.
+   */
+  virtual void readFromFile(const std::string& filename);
 };
 
 #endif  // DDBOUTCAR_HPP

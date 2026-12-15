@@ -1,7 +1,7 @@
 /**
  * @file include/gnuplot.hpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,7 +23,6 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef GNUPLOT_HPP
 #define GNUPLOT_HPP
 
@@ -36,88 +35,95 @@
 #undef HAVE_CONFIG_H
 #endif
 
-#include "plot/graph.hpp"
 #include <cstdio>
-#include <sstream>
 #include <memory>
+#include <sstream>
 
-/** 
+#include "plot/graph.hpp"
+
+/**
  *
  */
 class Gnuplot : public Graph {
+ private:
+  std::unique_ptr<FILE> _gp;  ///< Descriptor to communicate with gnuplot
+  std::stringstream _header;  ///< Header to send to gnuplot before sending data
+  std::stringstream _buffer;  ///< All the string to send to gnuplot
+  std::stringstream _custom;
 
-  private :
-    std::unique_ptr<FILE> _gp;  ///< Descriptor to communicate with gnuplot
-    std::stringstream _header; ///< Header to send to gnuplot before sending data
-    std::stringstream _buffer; ///< All the string to send to gnuplot
-    std::stringstream _custom;
+  /**
+   * Replace literal greek letters by the Symbol
+   * @param input The string containing e.g. alpha
+   * @return input with alpha replace by the correct replacement
+   */
+  static std::string translateToSymbol(const std::string& input);
 
-    /**
-     * Replace literal greek letters by the Symbol
-     * @param input The string containing e.g. alpha
-     * @return input with alpha replace by the correct replacement
-     */
-    static std::string translateToSymbol(const std::string &input);
+ protected:
+  /**
+   * Add thing to gnuplot like ranges, and tics
+   *
+   */
+  void addCustom();
 
-  protected :
+ public:
+  /**
+   * Constructor.
+   */
+  Gnuplot();
 
-    /**
-     * Add thing to gnuplot like ranges, and tics
-     *
-     */
-    void addCustom();
+  /**
+   * Destructor.
+   */
+  virtual ~Gnuplot();
 
-  public :
+  /**
+   * Plot several quantities on the screen
+   * @param x The x quantity
+   * @param y A vector with several y quantites to plot
+   * @param labels The labels corresponding to the y quantities.
+   * @param colors a vector containing the color number for each vector y
+   */
+  virtual void plot(const std::vector<double>& x,
+                    const std::list<std::vector<double>>& y,
+                    const std::list<std::string>& labels,
+                    const std::vector<unsigned>& colors);
 
-    /**
-     * Constructor.
-     */
-    Gnuplot();
+  /**
+   * Plot several quantities on the screen
+   * @param x The x quantity
+   * @param y A vector with several y quantites to plot
+   * @param c A vector with colors for each x coordinate
+   * @param labels The labels corresponding to the y quantities.
+   */
+  virtual void plot(const std::vector<double>& x,
+                    const std::list<std::vector<double>>& y,
+                    const std::list<std::vector<unsigned>>& c,
+                    const std::list<std::string>& labels);
 
-    /**
-     * Destructor.
-     */
-    virtual ~Gnuplot();
+  /**
+   * Plot several quantities on the screen
+   * @param xy A list of (x,y) pairs to plot
+   * @param labels The labels corresponding to the y quantities.
+   */
+  virtual void plot(
+      const std::list<std::pair<std::vector<double>, std::vector<double>>>& xy,
+      const std::list<std::string>& labels,
+      const std::vector<unsigned>& colors);
 
-    /** 
-     * Plot several quantities on the screen
-     * @param x The x quantity
-     * @param y A vector with several y quantites to plot
-     * @param labels The labels corresponding to the y quantities.
-     * @param colors a vector containing the color number for each vector y
-     */
-    virtual void plot(const std::vector<double> &x, const std::list<std::vector<double>> &y, const std::list<std::string> &labels, const std::vector<unsigned> &colors);
-    
-    /** 
-     * Plot several quantities on the screen
-     * @param x The x quantity
-     * @param y A vector with several y quantites to plot
-     * @param c A vector with colors for each x coordinate
-     * @param labels The labels corresponding to the y quantities.
-     */
-    virtual void plot(const std::vector<double> &x, const std::list<std::vector<double>> &y, const std::list<std::vector<unsigned>> &c, const std::list<std::string> &labels);
+  /**
+   * Save the graph
+   * @param filename Save to filename
+   * */
+  virtual void save(const std::string& filename);
 
-    /** 
-     * Plot several quantities on the screen
-     * @param xy A list of (x,y) pairs to plot
-     * @param labels The labels corresponding to the y quantities.
-     */
-    virtual void plot(const std::list<std::pair<std::vector<double>,std::vector<double>>> &xy, const std::list<std::string> &labels, const std::vector<unsigned> &colors);
-
-    /**
-     * Save the graph
-     * @param filename Save to filename
-     * */
-    virtual void save(const std::string& filename);
-
-    /**
-     * Print out the commande to plot
-     * @param out ostream for output
-     * @param plotname is the filename for the file that would be created when the graph is created
-     * Not the script file that would be executed to creat the graph
-     */
-    virtual void dump(std::ostream& out, const std::string& plotname) const;
-
+  /**
+   * Print out the commande to plot
+   * @param out ostream for output
+   * @param plotname is the filename for the file that would be created when the
+   * graph is created Not the script file that would be executed to creat the
+   * graph
+   */
+  virtual void dump(std::ostream& out, const std::string& plotname) const;
 };
 
 #endif  // GNUPLOT_HPP

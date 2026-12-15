@@ -92,7 +92,7 @@ void ConfigParser::parse() {
         _content.replace(pos_useless,7," ");
         _contentOrig.replace(pos_useless,7," ");
       }
-      if ( newfile == _filename ) 
+      if ( newfile == _filename )
         throw EXCEPTION("Already included file " +_filename,ERRDIV);
 
       cfinclude.setFile(dirname+utils::trim(newfile,"\"'"));
@@ -142,7 +142,7 @@ std::vector<std::string> ConfigParser::getToken(const std::string& token, const 
   }
 
   std::istringstream str_data;
-  str_data.str(std::move(content.substr(pos)));
+  str_data.str(content.substr(pos));
   std::string readToken;
   str_data >> readToken;
   std::vector<std::string> rvector(size);
@@ -188,7 +188,7 @@ std::vector<std::string> ConfigParser::getToken(const std::string& token, const 
       std::string str_err("Fail to read ");
       int err = ConfigParser::ERTYPE;
       if ( e.getReturnValue() == 1 ) {
-        str_err +=  TypeName<std::string>::get() + " value for token \"" + token + "\"."; 
+        str_err +=  TypeName<std::string>::get() + " value for token \"" + token + "\".";
         if ( i > 0 ) {
           str_err += "\nCould only read " + utils::to_string(i) + " data instead of "
             + utils::to_string(size) + ".";  // long long type for icc to_string
@@ -196,7 +196,7 @@ std::vector<std::string> ConfigParser::getToken(const std::string& token, const 
         }
       }
       else if ( e.getReturnValue() == 2 ) {
-        str_err +=  "expression for token \"" + token + "\"."; 
+        str_err +=  "expression for token \"" + token + "\".";
       }
       throw EXCEPTION(str_err,err);
     }
@@ -226,13 +226,13 @@ std::string ConfigParser::getToken(const std::string& token, Characteristic dim)
   }
 
   std::istringstream str_data;
-  str_data.str(std::move(content.substr(pos)));
+  str_data.str(content.substr(pos));
   std::string readToken;
   str_data >> readToken;
   std::string rvector = utils::readString(str_data);
   if ( str_data.fail() ) {
     std::string str_err("Fail to read ");
-    str_err +=  TypeName<std::string>::get() + " value for token \"" + token + "\"."; 
+    str_err +=  TypeName<std::string>::get() + " value for token \"" + token + "\".";
     throw EXCEPTION(str_err,ConfigParser::ERTYPE);
   }
   /*
@@ -258,7 +258,7 @@ bool ConfigParser::getToken(const std::string& token, Characteristic dim) const 
   }
 
   std::istringstream str_data;
-  str_data.str(std::move(content.substr(pos)));
+  str_data.str(content.substr(pos));
   std::string readToken;
   str_data >> readToken;
   str_data >> readToken;

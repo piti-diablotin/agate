@@ -789,8 +789,8 @@ void CanvasPos::drawBonds(std::vector<std::pair<int, int>>& bonds) {
 void CanvasPos::drawSpins(unsigned batom) {
 #ifdef HAVE_GL
   bool colinearZ = _drawSpins[2] && !_drawSpins[0] && !_drawSpins[1];
-  auto drawOneSpeen = [&](const double spin[3], GLfloat x, GLfloat y, GLfloat z,
-                          int znucl) {
+  auto drawOneSpin = [&](const double spin[3], GLfloat x, GLfloat y, GLfloat z,
+                         int znucl) {
     const float spinx = (_drawSpins[0] ? static_cast<float>(spin[0]) : 0.f);
     const float spiny = (_drawSpins[1] ? static_cast<float>(spin[1]) : 0.f);
     const float spinz = (_drawSpins[2] ? static_cast<float>(spin[2]) : 0.f);
@@ -840,15 +840,14 @@ void CanvasPos::drawSpins(unsigned batom) {
     const double* spinat = _histdata->getSpinat(_itime);
     if (batom != (unsigned)-1) {  // Only for atoms on border
       _arrow.push();
-      drawOneSpeen(&spinat[_onBorders[batom].first * 3],
-                   _xcartBorders[3 * batom + 0], _xcartBorders[3 * batom + 1],
-                   _xcartBorders[3 * batom + 2],
-                   _znucl[_typat[_natom + batom]]);
+      drawOneSpin(&spinat[_onBorders[batom].first * 3],
+                  _xcartBorders[3 * batom + 0], _xcartBorders[3 * batom + 1],
+                  _xcartBorders[3 * batom + 2], _znucl[_typat[_natom + batom]]);
       _arrow.pop();
     } else {
       _arrow.push();
       for (int iatom = 0; iatom < _natom; ++iatom) {
-        drawOneSpeen(
+        drawOneSpin(
             &spinat[iatom * 3], static_cast<GLfloat>(xcart[3 * iatom + 0]),
             static_cast<GLfloat>(xcart[3 * iatom + 1]),
             static_cast<GLfloat>(xcart[3 * iatom + 2]), _znucl[_typat[iatom]]);

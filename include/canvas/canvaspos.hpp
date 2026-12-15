@@ -36,7 +36,6 @@
 #endif
 
 #include <memory>
-#include <typeinfo>
 #include <utility>
 
 #include "base/geometry.hpp"

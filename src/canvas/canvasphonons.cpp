@@ -34,7 +34,6 @@
 #include "hist/histdatadtset.hpp"
 #include "io/ddbabinit.hpp"
 #include "io/ddboutcar.hpp"
-#include "plot/gnuplot.hpp"
 
 //
 CanvasPhonons::CanvasPhonons(bool drawing)
@@ -47,7 +46,8 @@ CanvasPhonons::CanvasPhonons(bool drawing)
       _qptModes(),
       _ntime(50),
       _originalFile(),
-      _ddb(nullptr) {
+      _ddb(nullptr),
+      _view {ViewMode::Displacements} {
   this->nLoop(-2);
   _qptModes = _condensedModes.end();
 }
@@ -64,7 +64,8 @@ CanvasPhonons::CanvasPhonons(CanvasPos&& canvas)
       _qptModes(),
       _ntime(50),
       _originalFile(),
-      _ddb(nullptr) {
+      _ddb(nullptr),
+      _view {ViewMode::Displacements} {
   if (_histdata != nullptr && _histdata->ntimeAvail() > 0) {
     _originalFile = _histdata->filename();
     _reference = Dtset(*_histdata.get());
@@ -100,7 +101,8 @@ CanvasPhonons::CanvasPhonons(const CanvasPos& canvas)
       _qptModes(),
       _ntime(50),
       _originalFile(),
-      _ddb(nullptr) {
+      _ddb(nullptr),
+      _view {ViewMode::Displacements} {
   if (canvas.histdata() != nullptr && canvas.histdata()->ntimeAvail() > 0) {
     _histdata.reset(nullptr);
     this->clear();
@@ -1079,6 +1081,18 @@ void CanvasPhonons::my_alter(std::string token, std::istringstream& stream) {
       _status = START;
     for (auto z : save)
       this->updateOctahedra(z);
+  } else if (token == "view") {
+    auto old = _view;
+    std::string mode {"displacements"};
+    mode = utils::readString(stream);
+    if (mode == "displacements") {
+      _view = ViewMode::Displacements;
+    } else if (mode == "angularmoments") {
+      _view = ViewMode::AngularMoments;
+    } else {
+      throw EXCEPTION("wrong value for the view", ERRDIV);
+    }
+    rebuild = old != _view;
   } else {
     CanvasPos::my_alter(token, stream);
     return;
@@ -1090,14 +1104,21 @@ void CanvasPhonons::my_alter(std::string token, std::istringstream& stream) {
 //
 void CanvasPhonons::buildAnimation() {
   HistCustomModes* hist = new HistCustomModes(_reference, _displacements);
-  hist->animateModes(_condensedModes, _ntime);
+  switch (_view) {
+    case ViewMode::Displacements:
+      hist->animateModes(_condensedModes, _ntime);
+      break;
+    case ViewMode::AngularMoments:
+      hist->animateAngularMoment(_condensedModes, _ntime);
+      break;
+  }
   if (_ntime > 1) {
-    _drawSpins[3] = (_ntime > 1);
-    _drawSpins[4] = true;
+    _drawSpins[3] = (_ntime > 1);  // relative
+    _drawSpins[4] = true;          // centered
     _display |= DISP_ATOM;
-  } else {  // Display vectors
-    _drawSpins[3] = false;
-    _drawSpins[4] = false;
+  } else {                  // Display vectors
+    _drawSpins[3] = false;  // absolute
+    _drawSpins[4] = false;  // not centered
     _display &= ~DISP_ATOM;
   }
   auto save = _octahedra_z;
@@ -1186,6 +1207,9 @@ void CanvasPhonons::help(std::ostream& out) {
   out << setw(40) << ":lin_res_E Edir x y z A amp" << setw(59)
       << "Calculate linear response to an applied Electric field in dir [x y "
          "z] with Amplitude [amp]."
+      << endl;
+  out << setw(40) << ":view [displacements|angularmoments]" << setw(59)
+      << "visualize the displacements or the angular moments of phonons"
       << endl;
   out << "Commands from positions mode are also available." << endl;
 }

@@ -611,10 +611,9 @@ bool Window::userInput(std::stringstream& info) {
   bool action = false;
   const float pi = (float)phys::pi;
   bool view_angle = _optionb["view_angle"];
-  ;
-  bool view_time = _optionb["view_time"];
-  bool view_time_input = _optionb["view_time_input"];
-  bool error = _optionb["error"];
+  auto& view_time = _optionb["view_time"];
+  auto& view_time_input = _optionb["view_time_input"];
+  auto& error = _optionb["error"];
   float& campsi = _optionf["campsi"];
   float& camtheta = _optionf["camtheta"];
   float& camphi = _optionf["camphi"];

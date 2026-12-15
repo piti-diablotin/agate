@@ -48,6 +48,8 @@
  */
 class CanvasPhonons : public CanvasPos {
  private:
+  enum class ViewMode { Displacements, AngularMoments };
+
   double _amplitudeDisplacement;  ///< pre-Factor to increase displacement
                                   ///< amplitude.
   double _phasePhi;
@@ -57,8 +59,9 @@ class CanvasPhonons : public CanvasPos {
   DispDB::qptTree _condensedModes;
   DispDB::qptTree::iterator _qptModes;
   unsigned _ntime;
-  std::string _originalFile;  ///< Opened file.
-  std::unique_ptr<Ddb> _ddb;  ///< Current ddb file used
+  std::string _originalFile;                 ///< Opened file.
+  std::unique_ptr<Ddb> _ddb;                 ///< Current ddb file used
+  ViewMode _view {ViewMode::Displacements};  ///< What to display on the canvas
 
   /**
    * Alter/modify a canvas with respect to a keyword and stream containing data.

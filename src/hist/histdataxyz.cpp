@@ -30,12 +30,9 @@
 #include "hist/histdataxyz.hpp"
 
 #include <algorithm>
-#include <chrono>
-#include <csignal>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-#include <sstream>
 
 #include "base/mendeleev.hpp"
 #include "base/phys.hpp"
@@ -111,7 +108,7 @@ void HistDataXYZ::readFromFile(const std::string& filename) {
     _filename = filename;
 #ifdef HAVE_CPPTHREAD
     _endThread = false;
-    _thread = std::thread([=]() {
+    _thread = std::thread([&]() {
 #endif
       try {
         std::ifstream file(filename.c_str(), std::ios::in);

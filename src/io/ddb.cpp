@@ -401,7 +401,7 @@ void Ddb::setZeff(const unsigned iatom, const geometry::mat3d& zeff) {
       for (unsigned idir2 = 0; idir2 < 3; ++idir2) {
         auto alreadyIn = std::find_if(
             block.begin(), block.end(),
-            [=](const std::pair<std::array<unsigned, 4>, std::complex<double>>&
+            [&](const std::pair<std::array<unsigned, 4>, std::complex<double>>&
                     entry) {
               auto& array = entry.first;
               return (array[0] == idir1 && array[1] == (_natom + 1) &&

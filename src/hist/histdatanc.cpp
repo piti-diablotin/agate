@@ -546,7 +546,7 @@ void HistDataNC::readFromFile(const std::string& filename) {
         3. * 0.5 * natomImg * phys::kB * mdtemp / phys::Ha;  // In Ha
     const double omegaP2 =
         nimage * phys::kB * phys::kB * mdtemp * mdtemp / (phys::Ha * phys::Ha);
-        /*/ ( phys::hbar*phys::hbar );*/  // In /s2
+    /*/ ( phys::hbar*phys::hbar );*/  // In /s2
     std::vector<double> mass(natomImg);
     for (unsigned i = 0; i < natomImg; ++i) {
       mass[i] = MendeTable.mass[_znucl[_typat[i] - 1]] * phys::amu_emass;
@@ -856,7 +856,7 @@ void HistDataNC::dump(const std::string& filename, unsigned tbegin,
                       const size_t tstart, const void* data) {
       int varid;
       int rval;
-      size_t startp[ndims];
+      std::vector<size_t> startp(ndims);
       for (int i = 0; i < ndims; ++i)
         startp[i] = 0;
       startp[0] = tstart;
@@ -901,7 +901,7 @@ void HistDataNC::dump(const std::string& filename, unsigned tbegin,
           throw EXCEPTION("Unable to get variable id for" + std::string(name),
                           ERRABT);
       }
-      if ((rval = nc_put_vara(ncid, varid, startp, countp, data)))
+      if ((rval = nc_put_vara(ncid, varid, startp.data(), countp, data)))
         throw EXCEPTION(std::string("Error putting variable ") +
                             std::string(name) + std::string(" with error ") +
                             std::string(nc_strerror(rval)),

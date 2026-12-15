@@ -192,7 +192,7 @@ unsigned Graph::rgb(std::string str) {
   return std::stoul(str.substr(1), nullptr, 16);
 }
 
-unsigned Graph::rgb(float color[]) {
+unsigned Graph::rgb(float color[3]) {
   return Graph::rgb(255 * color[0], 255 * color[1], 255 * color[2]);
 }
 
@@ -305,10 +305,10 @@ void Graph::plotBand(EigParser& eigparser, ConfigParser& parser, Graph* gplot,
     std::string tok1 = parser.getToken<std::string>("ndiv");
     std::vector<std::string> ndivk = utils::explode(tok1, ':');
     ndiv.clear();
-    unsigned check = 0;
+    // unsigned check = 0;
     for (auto div : ndivk) {
       int idiv = utils::stoi(div);
-      check += idiv;
+      // check += idiv;
       ndiv.push_back(idiv);
     }
     // if ( check+1 != eigparser.getPath().size() )

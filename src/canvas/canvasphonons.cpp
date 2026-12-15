@@ -784,13 +784,13 @@ void CanvasPhonons::my_alter(std::string token, std::istringstream &stream) {
     try {
       double Eamp = parser.getToken<double>("a");
       std::vector<double> Edir = parser.getToken<double>("edir",3);
-      _displacements.linearResponseE(Edir,Eamp,*_ddb.get());
+      _displacements.linearResponseE(Edir,Eamp,*_ddb);
       if ( this->selectQpt({{0,0,0}}) ) {
-        DispDB::qMode vibnrj {3*(unsigned)_reference.natom(),1,0};
+        DispDB::qMode vibnrj {3*(unsigned)_reference.natom(),1,0,0};
         _qptModes->second.push_back(vibnrj);
       }
       else {
-        DispDB::qMode vibnrj {3*(unsigned)_reference.natom(),1,0};
+        DispDB::qMode vibnrj {3*(unsigned)_reference.natom(),1,0,0};
         _condensedModes.insert(
         std::pair<geometry::vec3d,std::vector<DispDB::qMode>>(
           {{0,0,0}},

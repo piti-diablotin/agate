@@ -348,6 +348,7 @@ void DispDB::computeFromDDB(Ddb &ddb) {
 void DispDB::loadFromEigParserPhonon(EigParserPhonons& eigparser) {
   eigparser.setUnit("Ha");
   _qpts = eigparser.getKpts();
+  _nqpt = _qpts.size();
   _nmode = eigparser.getNband();
   const auto& dtset = eigparser.getDtset();
   if ( dtset.natom() != _natom )

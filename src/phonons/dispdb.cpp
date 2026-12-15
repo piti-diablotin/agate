@@ -30,6 +30,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <numeric>
 #include <sstream>
 
 #include "base/exception.hpp"
@@ -142,7 +143,7 @@ void DispDB::readAnaddb(std::string filename) {
     try {
       _nqpt = parser.getToken<unsigned>("nph1l");
       //_qpts.resize(_nqpt); // Don't resize qpts, it will be a check to know if
-      //we have read all information or not
+      // we have read all information or not
       _nmode = 3 * _natom;
       _modes.resize(_nqpt * _nmode * 3 *
                     _natom);  // nqpt * nmode * 1vector per atom
@@ -344,7 +345,7 @@ void DispDB::computeFromDDB(Ddb& ddb) {
   _qpts = ddb.getQpts();
   _nqpt = _qpts.size();
   //_qpts.resize(_nqpt); // Don't resize qpts, it will be a check to know if we
-  //have read all information or not
+  // have read all information or not
   _nmode = 3 * _natom;
   _modes.resize(_nqpt * _nmode * 3 *
                 _natom);  // nqpt * nmode * 1vector per atom
@@ -452,20 +453,22 @@ unsigned DispDB::getQpt(const vec3d qpt) const {
 }
 
 //
-std::vector<DispDB::cplx>::const_iterator DispDB::getMode(unsigned imode) {
-  if (_iqpt == _qpts.end())
+std::vector<DispDB::cplx>::const_iterator DispDB::getMode(
+    unsigned imode) const {
+  std::vector<vec3d>::const_iterator iqpt = _iqpt;
+  if (iqpt == _qpts.cend())
     throw EXCEPTION("Select first a qpt with setQpt", ERRDIV);
-  unsigned dq = std::distance(_qpts.begin(), _iqpt);
-  if (geometry::norm(*_iqpt) < 1e-6 && _linResE.size() == 3 * _natom &&
+  unsigned dq = std::distance(_qpts.cbegin(), iqpt);
+  if (geometry::norm(*iqpt) < 1e-6 && _linResE.size() == 3 * _natom &&
       imode == _nmode)
-    return _linResE.begin();
+    return _linResE.cbegin();
   else {
     if (imode >= _nmode)
       throw EXCEPTION(
           "Mode number " + utils::to_string(imode) + " does not exist", ERRDIV);
     // std::vector<cplx>::iterator pos =
     // _modes.begin()+dq*_nmode*3*_natom+imode*3*_natom;
-    return _modes.begin() + dq * _nmode * 3 * _natom + imode * 3 * _natom;
+    return _modes.cbegin() + dq * _nmode * 3 * _natom + imode * 3 * _natom;
   }
 }
 
@@ -517,7 +520,7 @@ std::vector<double>::const_iterator DispDB::getAngularMoment(unsigned imode) {
 }
 
 //
-std::vector<double>::const_iterator DispDB::getAngularMoments(
+std::vector<double>::const_iterator DispDB::getAngularMoment(
     unsigned dq, unsigned imode) const {
   if (dq >= _qpts.size())
     throw EXCEPTION("dq is too large", ERRDIV);
@@ -527,6 +530,29 @@ std::vector<double>::const_iterator DispDB::getAngularMoments(
     throw EXCEPTION(
         "Mode number " + utils::to_string(imode) + " does not exist", ERRDIV);
   return _angularMoments.begin() + dq * _nmode * 3;
+}
+
+//
+std::vector<double> DispDB::getAtomWeights(unsigned imode) const {
+  std::vector<double> weights(_natom, 0);
+  if (imode >= _nmode)
+    throw EXCEPTION("out of range", ERRABT);
+  if (_iqpt == _qpts.end())
+    throw EXCEPTION("select first a qpt with setQpt", ERRDIV);
+
+  auto mode = this->getMode(imode);
+  for (unsigned iatom = 0; iatom < _natom; ++iatom) {
+    double mass = _mass[iatom];
+    for (unsigned idir = 0; idir < 3; ++idir, ++mode) {
+      double re = mode->real();
+      double im = mode->imag();
+      weights[iatom] += (re * re + im * im) * mass;
+    }
+  }
+  double norm = std::accumulate(weights.cbegin(), weights.cend(), 0.e0);
+  std::transform(weights.cbegin(), weights.cend(), weights.begin(),
+                 [norm](const double val) { return val / norm; });
+  return weights;
 }
 
 //
@@ -560,9 +586,6 @@ DispDB& DispDB::operator+=(const DispDB& disp) {
     empty = true;
   } else {
     _nqpt += disp._nqpt;
-  }
-
-  if (_mass.empty()) {
   }
 
   _qpts.reserve(_nqpt);

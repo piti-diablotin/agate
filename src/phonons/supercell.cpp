@@ -224,6 +224,36 @@ void Supercell::arrowDisplacement(const geometry::vec3d qpt, DispDB& db,
   }
 }
 
+void Supercell::arrowAngularMoment(const geometry::vec3d qpt, DispDB& db,
+                                   unsigned imode, double amplitude) {
+  using namespace geometry;
+  unsigned natom = db.natom();
+
+  amplitude *= 100;  // arbitrary factor to have a first zoom
+
+  if (natom * static_cast<unsigned>(_dim[0] * _dim[1] * _dim[2]) != _natom)
+    throw EXCEPTION("Hmm supercell and DispDB are incoherent", ERRDIV);
+  if (_cellCoord.size() == 0 or _baseAtom.size() == 0)
+    throw EXCEPTION("Hmm supercell is not built ahead of a reference structure",
+                    ERRDIV);
+
+  db.setQpt(qpt);
+  _spinat.resize(_natom);
+
+  const auto moment = db.getAngularMoment(imode);
+  const double lx = moment[0];
+  const double ly = moment[1];
+  const double lz = moment[2];
+  const auto weights = db.getAtomWeights(imode);
+
+  for (unsigned iatom = 0; iatom < _natom; ++iatom) {
+    const unsigned iatomUC = _baseAtom[iatom];
+    _spinat[iatom] += vec3d {lx * weights[iatomUC], ly * weights[iatomUC],
+                             lz * weights[iatomUC]} *
+                      amplitude;
+  }
+}
+
 //
 void Supercell::findReference(const Dtset& dtset) {
   using namespace geometry;

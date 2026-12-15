@@ -25,11 +25,7 @@
 
 #include "hist/histcustommodes.hpp"
 
-#include <chrono>
-
-#include "base/fraction.hpp"
 #include "base/phys.hpp"
-#include "base/unitconverter.hpp"
 #include "io/dtset.hpp"
 #include "phonons/supercell.hpp"
 
@@ -128,69 +124,94 @@ void HistCustomModes::animateModes(const DispDB::qptTree& condensedModes,
 
   if (condensedModes.empty()) {
     this->buildFromDtset(_reference);
+    return;
   }
 
-  else {
-    if (_db.natom() != _reference.natom())
-      throw EXCEPTION("natoms are different in DB and reference structure",
-                      ERRDIV);
-    Supercell supercellRef(_reference, qpt);
-    if (ntime > 1) {  // Build an animation
-      this->setTryToMap(false);
-      this->reserve(ntime, supercellRef);
-      const double dtheta = phys::pi / (double)ntime;
+  if (_db.natom() != _reference.natom())
+    throw EXCEPTION("natoms are different in DB and reference structure",
+                    ERRDIV);
+  Supercell supercellRef(_reference, qpt);
+  if (ntime > 1) {  // Build an animation
+    this->setTryToMap(false);
+    this->reserve(ntime, supercellRef);
+    const double dtheta = phys::pi / (double)ntime;
 #ifdef HAVE_CPPTHREAD
-      _endThread = false;
-      _thread =
-          std::thread([this, condensedModes, supercellRef, ntime, dtheta]() {
+    _endThread = false;
+    _thread =
+        std::thread([this, condensedModes, supercellRef, ntime, dtheta]() {
 #endif
-            for (unsigned itime = 0; itime < ntime; ++itime) {
+          for (unsigned itime = 0; itime < ntime; ++itime) {
 #ifdef HAVE_CPPTHREAD
-              if (_endThread == true)
-                break;
+            if (_endThread == true)
+              break;
 #endif
-              const double theta = (double)itime * dtheta;
-              Supercell supercell(supercellRef);
-              for (auto qpt = condensedModes.begin();
-                   qpt != condensedModes.end(); ++qpt) {
-                for (auto vib : qpt->second) {
-                  supercell.makeDisplacement(qpt->first, _db, vib.imode,
-                                             vib.amplitude, vib.phase + theta);
-                }
+            const double theta = (double)itime * dtheta;
+            Supercell supercell(supercellRef);
+            for (auto qpt = condensedModes.begin(); qpt != condensedModes.end();
+                 ++qpt) {
+              for (auto vib : qpt->second) {
+                supercell.makeDisplacement(qpt->first, _db, vib.imode,
+                                           vib.amplitude, vib.phase + theta);
               }
-              this->push(supercell);
             }
+            this->push(supercell);
+          }
 #ifdef HAVE_CPPTHREAD
-          });
+        });
 #endif
-    } else {  // Display vectors
-      for (auto qpt = condensedModes.begin(); qpt != condensedModes.end();
-           ++qpt) {
-        for (auto vib : qpt->second) {
-          supercellRef.arrowDisplacement(qpt->first, _db, vib.imode,
-                                         vib.amplitude);
-        }
+  } else {  // Display vectors
+    for (auto qpt = condensedModes.begin(); qpt != condensedModes.end();
+         ++qpt) {
+      for (auto vib : qpt->second) {
+        supercellRef.arrowDisplacement(qpt->first, _db, vib.imode,
+                                       vib.amplitude);
       }
-      this->buildFromDtset(supercellRef);
     }
+    this->buildFromDtset(supercellRef);
   }
 }
 
 void HistCustomModes::animateAngularMoment(
     const DispDB::qptTree& condensedModes, const unsigned ntime) {
+  // First, find smallest qpt to build the supercell
+  geometry::vec3d qpt = {
+      {1.0, 1.0, 1.0}
+  };
+  const double tol = 1e-6;
+
+  for (auto it = condensedModes.begin(); it != condensedModes.end(); ++it) {
+    if (std::abs(it->first[0]) > tol &&
+        std::abs(it->first[0]) < std::abs(qpt[0]))
+      qpt[0] = it->first[0];
+    if (std::abs(it->first[1]) > tol &&
+        std::abs(it->first[1]) < std::abs(qpt[1]))
+      qpt[1] = it->first[1];
+    if (std::abs(it->first[2]) > tol &&
+        std::abs(it->first[2]) < std::abs(qpt[2]))
+      qpt[2] = it->first[2];
+  }
+
+  if (condensedModes.empty()) {
+    this->buildFromDtset(_reference);
+    return;
+  }
+
+  Supercell supercellRef(_reference, qpt);
   if (ntime > 1) {
     throw EXCEPTION("Not yet implemented", ERRDIV);
-  }
-  /*
-  this->buildFromDtset(_reference);
-      for (auto qpt = condensedModes.begin(); qpt != condensedModes.end();
-           ++qpt) {
-        _db.setQpt(qpt->first);
-        for
-        _db.getAngularMoment(
+  } else {
+    this->reserve(1, supercellRef);
+
+    for (auto qpt = condensedModes.begin(); qpt != condensedModes.end();
+         ++qpt) {
+      const auto vqpt = qpt->first;
+      _db.setQpt(vqpt);
+      for (const auto vib : qpt->second) {
+        supercellRef.arrowAngularMoment(vqpt, _db, vib.imode, vib.amplitude);
       }
-      this->buildFromDtset(supercellRef);
-      */
+    }
+    this->buildFromDtset(supercellRef);
+  }
 }
 
 void HistCustomModes::zachariasAmplitudes(const double temperature,

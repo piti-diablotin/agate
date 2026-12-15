@@ -117,6 +117,15 @@ class Supercell : public Dtset {
                          double amplitude);
 
   /**
+   * @param qpt the qpt of the phonon
+   * @param db The displacement database with the angular moments
+   * @param imode the mode to get the angular moment
+   * @param amplitude A prefactor to increase the size of the "arrow"
+   */
+  void arrowAngularMoment(const geometry::vec3d qpt, DispDB& db, unsigned imode,
+                          double amplitude);
+
+  /**
    * Set the reference structure to this Dtset.
    * We need to find the dimensions of the supercell with respect to the dtset
    * and then find the corresponding indices of each atom in each cell with

@@ -183,7 +183,7 @@ class DispDB {
    * @param imode The ith mode of the _iqpt qpt
    * @return the starting point to acces de desired mode
    */
-  std::vector<cplx>::const_iterator getMode(unsigned imode);
+  std::vector<cplx>::const_iterator getMode(unsigned imode) const;
 
   /**
    * Get all the displacements for a given mode of the activated qpt (_iqpt)
@@ -211,8 +211,16 @@ class DispDB {
    * @return the starting point to access de angulars moments (x y z x y z x y
    * z...)
    */
-  std::vector<double>::const_iterator getAngularMoments(unsigned dq,
-                                                        unsigned imode) const;
+  std::vector<double>::const_iterator getAngularMoment(unsigned dq,
+                                                       unsigned imode) const;
+
+  /**
+   * Get the weight of each atom in the displacement of the mode.
+   * The sum of all weight is equal to 1
+   * @param imode The mode for for which the ratio is computed
+   * @return A vector of natom containing the weights
+   */
+  std::vector<double> getAtomWeights(unsigned imode) const;
 
   /**
    * Get energy of a given mode

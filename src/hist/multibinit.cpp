@@ -23,39 +23,39 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #include "hist/multibinit.hpp"
-#include "base/exception.hpp"
-#include "base/phys.hpp"
-#include "base/geometry.hpp"
-#include "base/mendeleev.hpp"
-#include "base/utils.hpp"
+
 #include <cstring>
 #include <sstream>
 
+#include "base/exception.hpp"
+#include "base/geometry.hpp"
+#include "base/mendeleev.hpp"
+#include "base/phys.hpp"
+#include "base/utils.hpp"
 
 #ifdef HAVE_LIBXML2
-#include <libxml/tree.h>
 #include <libxml/parser.h>
+#include <libxml/tree.h>
 #include <libxml/xpath.h>
 #endif
 
 using namespace Agate;
 
 //
-Multibinit::Multibinit() {
-  ;
-}
+Multibinit::Multibinit() { ; }
 
 //
-Multibinit::~Multibinit() {
-  ;
-}
+Multibinit::~Multibinit() { ; }
 
 //
 void Multibinit::readFromFile(const std::string& filename) {
 #ifndef HAVE_LIBXML2
-  throw EXCEPTION("XML support is not available.\nConsider compiling the code with libXML2 support to read "+filename,ERRDIV);
+  throw EXCEPTION(
+      "XML support is not available.\nConsider compiling the code with libXML2 "
+      "support to read " +
+          filename,
+      ERRDIV);
 #else
 
   _xyz = 3;
@@ -66,59 +66,65 @@ void Multibinit::readFromFile(const std::string& filename) {
 
   LIBXML_TEST_VERSION;
 
-  int i,iamu,present,ntypat,mu,nu;
+  int i, iamu, present, ntypat, mu, nu;
   double gprimd[9];
   unsigned int iatom;
-  xmlChar *key,*uri;
+  xmlChar *key, *uri;
   xmlDocPtr doc = nullptr;
   xmlNodePtr root, node, node2;
   xmlXPathContextPtr cptr = nullptr;
   xmlXPathObjectPtr xobj = nullptr;
 
   try {
-    if ( (doc = xmlParseFile(filename.c_str())) == nullptr )
-      throw EXCEPTION(std::string("File ")+filename+" could not be correctly parsed by libXML2",ERRDIV);
+    if ((doc = xmlParseFile(filename.c_str())) == nullptr)
+      throw EXCEPTION(std::string("File ") + filename +
+                          " could not be correctly parsed by libXML2",
+                      ERRDIV);
 
-    if ( (root = xmlDocGetRootElement(doc)) == nullptr )
-      throw EXCEPTION(std::string("File ")+filename+" is a vierge XML document",ERRABT);
+    if ((root = xmlDocGetRootElement(doc)) == nullptr)
+      throw EXCEPTION(
+          std::string("File ") + filename + " is a vierge XML document",
+          ERRABT);
 
-    //Count number of atoms
+    // Count number of atoms
     xmlInitParser();
-    if ( (cptr = xmlXPathNewContext(doc)) == nullptr )
-      throw EXCEPTION("Error while creating XPath context",ERRABT);
+    if ((cptr = xmlXPathNewContext(doc)) == nullptr)
+      throw EXCEPTION("Error while creating XPath context", ERRABT);
 
-    if ( (xobj = xmlXPathEvalExpression( BAD_CAST "//System_definition", cptr)) == NULL )
-      throw EXCEPTION("Error while creating XPath context",ERRABT);
+    if ((xobj = xmlXPathEvalExpression(BAD_CAST "//System_definition", cptr)) ==
+        NULL)
+      throw EXCEPTION("Error while creating XPath context", ERRABT);
 
     ntypat = 0;
-    if ( xobj->type == XPATH_NODESET ) {
-
-      if ( xobj->nodesetval->nodeNr == 1 ) {
-        //Get dimension (natom,ntypat)
+    if (xobj->type == XPATH_NODESET) {
+      if (xobj->nodesetval->nodeNr == 1) {
+        // Get dimension (natom,ntypat)
         node = xobj->nodesetval->nodeTab[0]->xmlChildrenNode;
-        if ( (xobj = xmlXPathEvalExpression( BAD_CAST "count(//atom)", cptr)) == NULL )
-          throw EXCEPTION("Error while creating XPath context",ERRABT);
-        ( xobj->type == XPATH_NUMBER ) ?  _natom = xmlXPathCastToNumber(xobj)
-          : throw EXCEPTION("Error while evaluating number of atoms", ERRABT);
+        if ((xobj = xmlXPathEvalExpression(BAD_CAST "count(//atom)", cptr)) ==
+            NULL)
+          throw EXCEPTION("Error while creating XPath context", ERRABT);
+        (xobj->type == XPATH_NUMBER)
+            ? _natom = xmlXPathCastToNumber(xobj)
+            : throw EXCEPTION("Error while evaluating number of atoms", ERRABT);
 
-        //Get number of type
+        // Get number of type
         iatom = 0;
         std::vector<double> amu(_natom);
-        for(i=0; i<int(_natom); i++){
-          amu[i] = 0 ;
+        for (i = 0; i < int(_natom); i++) {
+          amu[i] = 0;
         }
 
         while (node != nullptr) {
-          if ((!xmlStrcmp(node->name, (const  xmlChar *) "atom"))) {
-            uri = xmlGetProp(node, (const  xmlChar *) "mass");
+          if ((!xmlStrcmp(node->name, (const xmlChar*)"atom"))) {
+            uri = xmlGetProp(node, (const xmlChar*)"mass");
             present = 0;
-            for(unsigned i=0; i< _natom; i++){
-              if (amu[i] == utils::stod(reinterpret_cast<char*>(uri))){
+            for (unsigned i = 0; i < _natom; i++) {
+              if (amu[i] == utils::stod(reinterpret_cast<char*>(uri))) {
                 present = 1;
                 break;
               }
             }
-            if(present==0){
+            if (present == 0) {
               amu[iatom] = (utils::stod(reinterpret_cast<char*>(uri)));
               ntypat++;
             }
@@ -130,77 +136,78 @@ void Multibinit::readFromFile(const std::string& filename) {
         // Resize the array typat
         _typat.resize(_natom);
         _znucl.resize(ntypat);
-        _xcart  .resize(_ntime*_natom*_xyz);
-        _xred   .resize(_ntime*_natom*_xyz);
-        _fcart  .resize(_ntime*_natom*_xyz);
-        _acell  .resize(_ntime*_xyz);
-        _rprimd .resize(_ntime*_xyz*_xyz);
-        _time   .resize(_ntime);
-        _stress .resize(_ntime*6);
+        _xcart.resize(_ntime * _natom * _xyz);
+        _xred.resize(_ntime * _natom * _xyz);
+        _fcart.resize(_ntime * _natom * _xyz);
+        _acell.resize(_ntime * _xyz);
+        _rprimd.resize(_ntime * _xyz * _xyz);
+        _time.resize(_ntime);
+        _stress.resize(_ntime * 6);
 
-        //Fill array of the structure
+        // Fill array of the structure
         doc = xmlParseFile(filename.c_str());
         root = xmlDocGetRootElement(doc);
-        xobj = xmlXPathEvalExpression( BAD_CAST "//System_definition",cptr);
+        xobj = xmlXPathEvalExpression(BAD_CAST "//System_definition", cptr);
         node = xobj->nodesetval->nodeTab[0]->xmlChildrenNode;
-        iamu  = 0;
+        iamu = 0;
         iatom = 0;
-        while ( node != nullptr ) {
-          if ((!xmlStrcmp(node->name, (const  xmlChar *) "unit_cell"))) {
+        while (node != nullptr) {
+          if ((!xmlStrcmp(node->name, (const xmlChar*)"unit_cell"))) {
             key = xmlNodeListGetString(doc, node->xmlChildrenNode, 1);
             std::istringstream str;
             str.str(reinterpret_cast<char*>(key));
-            for(mu=0;mu<3;mu++){
-              _acell[mu]= 1. ;
-              for(nu=0;nu<3;nu++){
-                str >> _rprimd[mu*3+nu];
-                if ( str.fail() )
-                  throw EXCEPTION("Bad reading for basis",ERRABT);
+            for (mu = 0; mu < 3; mu++) {
+              _acell[mu] = 1.;
+              for (nu = 0; nu < 3; nu++) {
+                str >> _rprimd[mu * 3 + nu];
+                if (str.fail())
+                  throw EXCEPTION("Bad reading for basis", ERRABT);
               }
             }
             xmlFree(key);
           }
 
-          if ((!xmlStrcmp(node->name, (const  xmlChar *) "atom"))) {
-            uri = xmlGetProp(node, (const  xmlChar *) "mass");
+          if ((!xmlStrcmp(node->name, (const xmlChar*)"atom"))) {
+            uri = xmlGetProp(node, (const xmlChar*)"mass");
             present = 0;
-            //1) fill the atomic mass unit
-            for(i=0;i<=ntypat;i++){
-              if(amu[i]==(utils::stod(reinterpret_cast<char*>(uri)))){
+            // 1) fill the atomic mass unit
+            for (i = 0; i <= ntypat; i++) {
+              if (amu[i] == (utils::stod(reinterpret_cast<char*>(uri)))) {
                 present = 1;
                 break;
               }
             }
-            if(present==0){
-              amu[iamu]=(utils::stod(reinterpret_cast<char*>(uri)));
+            if (present == 0) {
+              amu[iamu] = (utils::stod(reinterpret_cast<char*>(uri)));
               _znucl[iamu] = Mendeleev::znucl(amu[iamu]);
               iamu++;
             }
             // fill the typat table
-            for(i=0;i<=ntypat;i++){
-              if(amu[i]==(utils::stod(reinterpret_cast<char*>(uri)))){
-                _typat[iatom]=i+1;
+            for (i = 0; i <= ntypat; i++) {
+              if (amu[i] == (utils::stod(reinterpret_cast<char*>(uri)))) {
+                _typat[iatom] = i + 1;
               }
             }
             xmlFree(uri);
 
             node2 = node->xmlChildrenNode;
             while (node2 != NULL) {
-              if ( iatom <=_natom) {
-                if ((!xmlStrcmp(node2->name, (const  xmlChar *) "position"))) {
+              if (iatom <= _natom) {
+                if ((!xmlStrcmp(node2->name, (const xmlChar*)"position"))) {
                   key = xmlNodeListGetString(doc, node2->xmlChildrenNode, 1);
                   std::istringstream str;
                   str.str(reinterpret_cast<char*>(key));
-                  for(mu=0;mu<3;mu++){
-                    str >> _xcart[3*iatom+mu];
-                    if ( str.fail() )
-                      throw EXCEPTION("Bad reading for basis",ERRABT);
+                  for (mu = 0; mu < 3; mu++) {
+                    str >> _xcart[3 * iatom + mu];
+                    if (str.fail())
+                      throw EXCEPTION("Bad reading for basis", ERRABT);
                   }
                   iatom++;
                 }
-              }
-              else{
-                printf(" error: The number of atom doesn't match with the XML file\n");
+              } else {
+                printf(
+                    " error: The number of atom doesn't match with the XML "
+                    "file\n");
                 exit(0);
               }
               node2 = node2->next;
@@ -209,46 +216,56 @@ void Multibinit::readFromFile(const std::string& filename) {
           node = node->next;
         }
       }
-    }
-    else throw EXCEPTION("Error while accessing atominfo node", ERRABT);
+    } else
+      throw EXCEPTION("Error while accessing atominfo node", ERRABT);
 
+    // convert in reduced coordinates
+    // First : get grimd
+    double t1 = _rprimd[4] * _rprimd[8] - _rprimd[7] * _rprimd[5];
+    double t2 = _rprimd[7] * _rprimd[2] - _rprimd[1] * _rprimd[8];
+    double t3 = _rprimd[1] * _rprimd[5] - _rprimd[4] * _rprimd[2];
+    double det = _rprimd[0] * t1 + _rprimd[3] * t2 + _rprimd[6] * t3;
 
-    //convert in reduced coordinates
-    //First : get grimd
-    double t1  = _rprimd[4] * _rprimd[8] - _rprimd[7] * _rprimd[5];
-    double t2  = _rprimd[7] * _rprimd[2] - _rprimd[1] * _rprimd[8];
-    double t3  = _rprimd[1] * _rprimd[5] - _rprimd[4] * _rprimd[2];
-    double det = _rprimd[0] * t1 + _rprimd[3] * t2 + _rprimd[6] * t3 ;
-
-    //Make sure matrix is not singular
-    if (std::abs(det)>1.0E-16){
-      double dd = 1/det;
+    // Make sure matrix is not singular
+    if (std::abs(det) > 1.0E-16) {
+      double dd = 1 / det;
       gprimd[0] = t1 * dd;
       gprimd[3] = t2 * dd;
       gprimd[6] = t3 * dd;
-      gprimd[1] = (_rprimd[6]*_rprimd[5]-_rprimd[3]*_rprimd[8]) * dd;
-      gprimd[4] = (_rprimd[0]*_rprimd[8]-_rprimd[6]*_rprimd[2]) * dd;
-      gprimd[7] = (_rprimd[3]*_rprimd[2]-_rprimd[0]*_rprimd[5]) * dd;
-      gprimd[2] = (_rprimd[3]*_rprimd[7]-_rprimd[6]*_rprimd[4]) * dd;
-      gprimd[5] = (_rprimd[6]*_rprimd[1]-_rprimd[0]*_rprimd[7]) * dd;
-      gprimd[8] = (_rprimd[0]*_rprimd[4]-_rprimd[3]*_rprimd[1]) * dd;
-    }
-    else{
-      throw EXCEPTION("Determinant of rprim is zero",ERRABT);
-    }
-
-    for (unsigned iatom = 0 ; iatom < _natom ; ++iatom) {
-      _xred[iatom*3  ] = gprimd[0]*_xcart[iatom*3] + gprimd[1]*_xcart[iatom*3+1] + gprimd[2]*_xcart[iatom*3+2];
-      _xred[iatom*3+1] = gprimd[3]*_xcart[iatom*3] + gprimd[4]*_xcart[iatom*3+1] + gprimd[5]*_xcart[iatom*3+2];
-      _xred[iatom*3+2] = gprimd[6]*_xcart[iatom*3] + gprimd[7]*_xcart[iatom*3+1] + gprimd[8]*_xcart[iatom*3+2];
+      gprimd[1] = (_rprimd[6] * _rprimd[5] - _rprimd[3] * _rprimd[8]) * dd;
+      gprimd[4] = (_rprimd[0] * _rprimd[8] - _rprimd[6] * _rprimd[2]) * dd;
+      gprimd[7] = (_rprimd[3] * _rprimd[2] - _rprimd[0] * _rprimd[5]) * dd;
+      gprimd[2] = (_rprimd[3] * _rprimd[7] - _rprimd[6] * _rprimd[4]) * dd;
+      gprimd[5] = (_rprimd[6] * _rprimd[1] - _rprimd[0] * _rprimd[7]) * dd;
+      gprimd[8] = (_rprimd[0] * _rprimd[4] - _rprimd[3] * _rprimd[1]) * dd;
+    } else {
+      throw EXCEPTION("Determinant of rprim is zero", ERRABT);
     }
 
-    //Do some tests
-    if ( ntypat > int(_znucl.size()))
-      throw EXCEPTION("Inconsistency between the number of type of atoms and the declared number of type",ERRABT);
+    for (unsigned iatom = 0; iatom < _natom; ++iatom) {
+      _xred[iatom * 3] = gprimd[0] * _xcart[iatom * 3] +
+                         gprimd[1] * _xcart[iatom * 3 + 1] +
+                         gprimd[2] * _xcart[iatom * 3 + 2];
+      _xred[iatom * 3 + 1] = gprimd[3] * _xcart[iatom * 3] +
+                             gprimd[4] * _xcart[iatom * 3 + 1] +
+                             gprimd[5] * _xcart[iatom * 3 + 2];
+      _xred[iatom * 3 + 2] = gprimd[6] * _xcart[iatom * 3] +
+                             gprimd[7] * _xcart[iatom * 3 + 1] +
+                             gprimd[8] * _xcart[iatom * 3 + 2];
+    }
 
-    if ( _natom != _typat.size() )
-      throw EXCEPTION("Inconsistency between the number of atoms and the declared number of atoms",ERRDIV);
+    // Do some tests
+    if (ntypat > int(_znucl.size()))
+      throw EXCEPTION(
+          "Inconsistency between the number of type of atoms and the declared "
+          "number of type",
+          ERRABT);
+
+    if (_natom != _typat.size())
+      throw EXCEPTION(
+          "Inconsistency between the number of atoms and the declared number "
+          "of atoms",
+          ERRDIV);
 
     xmlCleanupParser();
     xmlXPathFreeObject(xobj);
@@ -256,8 +273,7 @@ void Multibinit::readFromFile(const std::string& filename) {
     xmlFreeDoc(doc);
     _filename = filename;
     _ntimeAvail = _ntime;
-  }
-  catch(Exception &e) {
+  } catch (Exception& e) {
     xmlCleanupParser();
     xmlXPathFreeObject(xobj);
     xmlXPathFreeContext(cptr);

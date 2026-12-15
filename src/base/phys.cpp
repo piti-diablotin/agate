@@ -24,10 +24,11 @@
  */
 
 #include "base/phys.hpp"
-#include "base/exception.hpp"
+
 #include <cmath>
 
-double phys::BoseEinstein(double energy, double temperature)
-{
-  return 1./(exp(energy/temperature)-1);
+#include "base/exception.hpp"
+
+double phys::BoseEinstein(double energy, double temperature) {
+  return 1. / (exp(energy / temperature) - 1);
 }

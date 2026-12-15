@@ -1,7 +1,7 @@
 /**
  * @file src/eigparsereig.cpp
  *
- * @brief 
+ * @brief
  *
  * @author Jordan Bieder <jordan.bieder@cea.fr>
  *
@@ -23,38 +23,34 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #include "io/eigparsereig.hpp"
+
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <utility>
+
 #include "base/exception.hpp"
 #include "base/utils.hpp"
-#include <iostream>
-#include <fstream>
-#include <utility>
-#include <iomanip>
-#include <sstream>
 #ifdef HAVE_NETCDF
 #include <netcdf.h>
 #endif
 
 //
-EigParserEIG::EigParserEIG() : EigParserElectrons() {
-  ;
-}
+EigParserEIG::EigParserEIG() : EigParserElectrons() { ; }
 
 //
-EigParserEIG::~EigParserEIG() {
-  ;
-}
+EigParserEIG::~EigParserEIG() { ; }
 
 //
 void EigParserEIG::readFromFile(const std::string& filename) {
-
   unsigned kpts;
   unsigned nband;
   unsigned nspin;
   std::string tmp;
-  double kx=0.0, ky=0.0, kz=0.0;
-  double value=0.0;
+  double kx = 0.0, ky = 0.0, kz = 0.0;
+  double value = 0.0;
 
   try {
 #ifdef HAVE_NETCDF
@@ -62,86 +58,103 @@ void EigParserEIG::readFromFile(const std::string& filename) {
     int varid = 0;
     int dimid = 0;
 
-    if ( nc_open(filename.c_str(), NC_NOWRITE, &ncid)) 
-      throw EXCEPTION(std::string("File ")+filename+" could not be correctly opened",ERRDIV);
+    if (nc_open(filename.c_str(), NC_NOWRITE, &ncid))
+      throw EXCEPTION(
+          std::string("File ") + filename + " could not be correctly opened",
+          ERRDIV);
 
-//    if (  nc_inq_ndims(ncid, &dimid) || dimid != 4 ) {
-//      nc_close(ncid);
-//      throw EXCEPTION(std::string("Bad number of dimension: ")+utils::to_string(dimid)+
-//          std::string(" instead of being 4"),ERRDIV);
-//    }
+    //    if (  nc_inq_ndims(ncid, &dimid) || dimid != 4 ) {
+    //      nc_close(ncid);
+    //      throw EXCEPTION(std::string("Bad number of dimension:
+    //      ")+utils::to_string(dimid)+
+    //          std::string(" instead of being 4"),ERRDIV);
+    //    }
 
-//    if ( nc_inq_nvars(ncid, &varid) || varid != 3 ) {
-//      nc_close(ncid);
-//      throw EXCEPTION(std::string("Bad number of variables: ")+utils::to_string(varid)+
-//          std::string(" instead of being 3"),ERRABT);
-//    }
+    //    if ( nc_inq_nvars(ncid, &varid) || varid != 3 ) {
+    //      nc_close(ncid);
+    //      throw EXCEPTION(std::string("Bad number of variables:
+    //      ")+utils::to_string(varid)+
+    //          std::string(" instead of being 3"),ERRABT);
+    //    }
 
     size_t dimval;
     nc_inq_dimid(ncid, "mband", &dimid);
     nc_inq_dimlen(ncid, dimid, &dimval);
-    nband = (unsigned) dimval;
+    nband = (unsigned)dimval;
     _nband = nband;
     nc_inq_dimid(ncid, "nkpt", &dimid);
     nc_inq_dimlen(ncid, dimid, &dimval);
-    kpts = (unsigned) dimval;
+    kpts = (unsigned)dimval;
     nc_inq_dimid(ncid, "nsppol", &dimid);
     nc_inq_dimlen(ncid, dimid, &dimval);
-    nspin = (unsigned) dimval;
-    _hasSpin = ( nspin == 2 );
+    nspin = (unsigned)dimval;
+    _hasSpin = (nspin == 2);
 
     int status = nc_inq_varid(ncid, "Eigenvalues", &varid);
     size_t attlen;
-    char *units = nullptr;
-    status = nc_inq_attlen (ncid, varid, "units", &attlen);
-    if ( status ) {
+    char* units = nullptr;
+    status = nc_inq_attlen(ncid, varid, "units", &attlen);
+    if (status) {
       nc_close(ncid);
-      throw EXCEPTION(std::string("Error while inquiring attribute length of Eigenvalues:units in ")+filename,ERRDIV);
+      throw EXCEPTION(std::string("Error while inquiring attribute length of "
+                                  "Eigenvalues:units in ") +
+                          filename,
+                      ERRDIV);
     }
 
-    units = new char[attlen+1];
+    units = new char[attlen + 1];
     status = nc_get_att_text(ncid, varid, "units", units);
-    if ( status ) {
+    if (status) {
       nc_close(ncid);
-      throw EXCEPTION(std::string("Error while inquiring attribute Eigenvalues:units in ")+filename,ERRDIV);
+      throw EXCEPTION(
+          std::string("Error while inquiring attribute Eigenvalues:units in ") +
+              filename,
+          ERRDIV);
     }
     units[attlen] = '\0';
     std::string sunit(units);
     delete[] units;
-    if ( sunit == "Hartree" )
+    if (sunit == "Hartree")
       _eunit = UnitConverter(UnitConverter::Ha);
-    else if ( sunit == "eV" )
+    else if (sunit == "eV")
       _eunit = UnitConverter(UnitConverter::eV);
     else
       _eunit = UnitConverter(UnitConverter::Ha);
 
-
-    for ( unsigned ispin = 0 ; ispin < nspin ; ++ispin ) {
-      geometry::vec3d prev_kpt = {{0.,0.,0.}};
+    for (unsigned ispin = 0; ispin < nspin; ++ispin) {
+      geometry::vec3d prev_kpt = {
+          {0., 0., 0.}
+      };
       double length = 0.0;
 
-      for ( unsigned ikpt = 0 ; ikpt < kpts ; ++ikpt ) {
+      for (unsigned ikpt = 0; ikpt < kpts; ++ikpt) {
         status = nc_inq_varid(ncid, "Kptns", &varid);
-        size_t start2[] = {ikpt,0};
-        size_t count2[] = {1,3};
+        size_t start2[] = {ikpt, 0};
+        size_t count2[] = {1, 3};
         geometry::vec3d kpt;
         status += nc_get_vara_double(ncid, varid, start2, count2, &kpt[0]);
-        if ( status ) {
+        if (status) {
           nc_close(ncid);
-          throw EXCEPTION(std::string("Error while reading Kptns var in ")+filename,ERRDIV);
+          throw EXCEPTION(
+              std::string("Error while reading Kptns var in ") + filename,
+              ERRDIV);
         }
-        std::vector<double> values(nband,0);
+        std::vector<double> values(nband, 0);
         status = nc_inq_varid(ncid, "Eigenvalues", &varid);
-        size_t start3[] = {ispin,ikpt,0};
-        size_t count3[] = {1,1,_nband};
-        status += nc_get_vara_double(ncid, varid, start3, count3, values.data());
-        if ( status ) {
+        size_t start3[] = {ispin, ikpt, 0};
+        size_t count3[] = {1, 1, _nband};
+        status +=
+            nc_get_vara_double(ncid, varid, start3, count3, values.data());
+        if (status) {
           nc_close(ncid);
-          throw EXCEPTION(std::string("Error while reading Eigenvalues var in ")+filename,ERRDIV);
+          throw EXCEPTION(
+              std::string("Error while reading Eigenvalues var in ") + filename,
+              ERRDIV);
         }
         _eigens.push_back(std::move(values));
-        if ( ikpt == 0 ) prev_kpt = kpt;
-        length += geometry::norm(geometry::operator-(kpt,prev_kpt));
+        if (ikpt == 0)
+          prev_kpt = kpt;
+        length += geometry::norm(geometry::operator-(kpt, prev_kpt));
         _kpts.push_back(kpt);
         _lengths.push_back(length);
         prev_kpt = kpt;
@@ -149,106 +162,127 @@ void EigParserEIG::readFromFile(const std::string& filename) {
     }
 
 #else
-    throw EXCEPTION("NetCDF support is off",ERRDIV);
+    throw EXCEPTION("NetCDF support is off", ERRDIV);
 #endif
-  }
-  catch (Exception &e) {
+  } catch (Exception& e) {
     std::ifstream eig(filename.c_str(), std::ios::in);
-    if ( !eig ) {
-      e.ADD(std::string("Unable to read the file ")+filename,ERRABT);
+    if (!eig) {
+      e.ADD(std::string("Unable to read the file ") + filename, ERRABT);
       throw e;
     }
 
     // Read first line
-    eig >> tmp; // Should read Eigenvalues
-    if ( tmp.compare("Eigenvalues") != 0 ) {
-      e.ADD(std::string("File ")+filename+
-          std::string(" does not seem to be a correct _EIG file"),ERRDIV);
+    eig >> tmp;  // Should read Eigenvalues
+    if (tmp.compare("Eigenvalues") != 0) {
+      e.ADD(std::string("File ") + filename +
+                std::string(" does not seem to be a correct _EIG file"),
+            ERRDIV);
       throw e;
     }
 
-    std::getline(eig,tmp,')'); //Should be the unit inside parenthesis
-    utils::trim(tmp," ()\f\t\v");
-    if ( tmp.compare("hartree") == 0 ) _eunit = UnitConverter(UnitConverter::Ha);
-    else if ( tmp.compare("eV") == 0 ) _eunit = UnitConverter(UnitConverter::eV);
+    std::getline(eig, tmp, ')');  // Should be the unit inside parenthesis
+    utils::trim(tmp, " ()\f\t\v");
+    if (tmp.compare("hartree") == 0)
+      _eunit = UnitConverter(UnitConverter::Ha);
+    else if (tmp.compare("eV") == 0)
+      _eunit = UnitConverter(UnitConverter::eV);
     else {
-      e.ADD(std::string("Unknown energy unit ")+tmp,ERRDIV);
+      e.ADD(std::string("Unknown energy unit ") + tmp, ERRDIV);
       throw e;
     }
 
-    std::getline(eig,tmp,'=');
+    std::getline(eig, tmp, '=');
     eig >> kpts;
-    std::getline(eig,tmp);
-    if ( tmp.find("SPIN") != std::string::npos ) _hasSpin = true;
-    nspin = ( _hasSpin ? 2 : 1 );
-    if ( !_hasSpin )
-      std::clog << "Will read " << kpts << " k-pts from file " << filename << std::endl;
+    std::getline(eig, tmp);
+    if (tmp.find("SPIN") != std::string::npos)
+      _hasSpin = true;
+    nspin = (_hasSpin ? 2 : 1);
+    if (!_hasSpin)
+      std::clog << "Will read " << kpts << " k-pts from file " << filename
+                << std::endl;
     else
-      std::clog << "Will read " << kpts << " k-pts for 2 spin components from file " << filename << std::endl;
+      std::clog << "Will read " << kpts
+                << " k-pts for 2 spin components from file " << filename
+                << std::endl;
 
     eig.seekg(0);
 
     try {
-      for ( unsigned ispin = 0 ; ispin < nspin ; ++ispin ) {
-        std::getline(eig,tmp); // Ignore first line;
+      for (unsigned ispin = 0; ispin < nspin; ++ispin) {
+        std::getline(eig, tmp);  // Ignore first line;
         unsigned ikpt = 0;
-        geometry::vec3d prev_kpt = {{0.,0.,0.}};
+        geometry::vec3d prev_kpt = {
+            {0., 0., 0.}
+        };
         double length = 0.0;
-        while ( !eig.eof() && ikpt < kpts ) {
-          //Parse first line
-          std::getline(eig,tmp,'=');
+        while (!eig.eof() && ikpt < kpts) {
+          // Parse first line
+          std::getline(eig, tmp, '=');
           eig >> nband;
-          if ( eig.fail() ) { e.ADD("Cannot read nband",ERRDIV); throw e;}
-          if ( nband < _nband ) _nband = nband;
-          std::getline(eig,tmp,'='); // wtk=
-          std::getline(eig,tmp,'='); //kpt=
-          eig >> kx >> ky >> kz;
-          if ( eig.fail() )  {
-            e.ADD(std::string("Cannot read coordinates for kpt ")
-                +utils::to_string(ikpt+1),ERRDIV);
+          if (eig.fail()) {
+            e.ADD("Cannot read nband", ERRDIV);
             throw e;
           }
-          std::getline(eig,tmp); // end line;
+          if (nband < _nband)
+            _nband = nband;
+          std::getline(eig, tmp, '=');  // wtk=
+          std::getline(eig, tmp, '=');  // kpt=
+          eig >> kx >> ky >> kz;
+          if (eig.fail()) {
+            e.ADD(std::string("Cannot read coordinates for kpt ") +
+                      utils::to_string(ikpt + 1),
+                  ERRDIV);
+            throw e;
+          }
+          std::getline(eig, tmp);  // end line;
           std::vector<double> values;
           try {
-            for ( unsigned iband = 0 ; iband < nband ; ++iband ) {
+            for (unsigned iband = 0; iband < nband; ++iband) {
               eig >> value;
-              if ( eig.fail() ) {
-                e.ADD(std::string("Cannot read enough bands: ")
-                    +utils::to_string(iband-1)+std::string(" instead of ")
-                    +utils::to_string(nband),ERRDIV);
+              if (eig.fail()) {
+                e.ADD(std::string("Cannot read enough bands: ") +
+                          utils::to_string(iband - 1) +
+                          std::string(" instead of ") + utils::to_string(nband),
+                      ERRDIV);
                 throw e;
               }
               values.push_back(value);
             }
-          }
-          catch(Exception& e) {
-            e.ADD(std::string("Something went wrong reading kpt ")
-                +utils::to_string(ikpt+1),ERRDIV);
+          } catch (Exception& e) {
+            e.ADD(std::string("Something went wrong reading kpt ") +
+                      utils::to_string(ikpt + 1),
+                  ERRDIV);
             throw e;
           }
           _eigens.push_back(std::move(values));
-          _kpts.push_back({{kx,ky,kz}});
-          if ( ikpt == 0 ) prev_kpt = {{kx,ky,kz}};
-          length += geometry::norm(geometry::operator-({{kx,ky,kz}},prev_kpt));
+          _kpts.push_back({
+              {kx, ky, kz}
+          });
+          if (ikpt == 0)
+            prev_kpt = {
+                {kx, ky, kz}
+            };
+          length += geometry::norm(geometry::operator-(
+              {
+                  {kx, ky, kz}
+          },
+              prev_kpt));
           _lengths.push_back(length);
-          prev_kpt = {{kx,ky,kz}};
+          prev_kpt = {
+              {kx, ky, kz}
+          };
           ++ikpt;
         }
-        if ( !eig.eof() )
-          std::getline(eig,tmp); // Ignore first line;
+        if (!eig.eof())
+          std::getline(eig, tmp);  // Ignore first line;
       }
-    }
-    catch (Exception& e) {
-      e.ADD(std::string("Error while reading _EIG file ")+filename,ERRDIV);
+    } catch (Exception& e) {
+      e.ADD(std::string("Error while reading _EIG file ") + filename, ERRDIV);
       throw e;
-    }
-    catch(...) {
-      throw EXCEPTION(std::string("Something went wrong reading file ")
-          +filename,ERRDIV);
+    } catch (...) {
+      throw EXCEPTION(
+          std::string("Something went wrong reading file ") + filename, ERRDIV);
     }
     eig.close();
   }
 }
-
-

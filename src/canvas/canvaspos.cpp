@@ -58,11 +58,28 @@ using namespace Agate;
 
 //
 CanvasPos::CanvasPos(bool drawing)
-    : Canvas(drawing), _natom(0), _ntypat(0), _typat(), _znucl(), _onBorders(),
-      _xcartBorders(), _octahedra_z(), _octahedra(), _hasTranslations(false),
-      _display(DISP_BORDER | DISP_ATOM | DISP_CELL), _drawSpins(), _bond(2.00),
-      _bondRadius(0.15), _sphere(nullptr), _cylinder(_opengl), _arrow(_opengl),
-      _up(), _down(), _octacolor(), _octaDrawAtoms(true), _maxDim(1.1),
+    : Canvas(drawing),
+      _natom(0),
+      _ntypat(0),
+      _typat(),
+      _znucl(),
+      _onBorders(),
+      _xcartBorders(),
+      _octahedra_z(),
+      _octahedra(),
+      _hasTranslations(false),
+      _display(DISP_BORDER | DISP_ATOM | DISP_CELL),
+      _drawSpins(),
+      _bond(2.00),
+      _bondRadius(0.15),
+      _sphere(nullptr),
+      _cylinder(_opengl),
+      _arrow(_opengl),
+      _up(),
+      _down(),
+      _octacolor(),
+      _octaDrawAtoms(true),
+      _maxDim(1.1),
       _forceFactor(100) {
   _sphere = new TriSphere(_opengl);
   _up[0] = 1.0;
@@ -78,24 +95,35 @@ CanvasPos::CanvasPos(bool drawing)
   _drawSpins[0] = true;
   _drawSpins[1] = true;
   _drawSpins[2] = true;
-  _drawSpins[3] = true; // true = relative; false = absolute
-  _drawSpins[4] = true; // true = arrow centered in the atom; false = arrow
-                        // starts at the center of the atom
+  _drawSpins[3] = true;  // true = relative; false = absolute
+  _drawSpins[4] = true;  // true = arrow centered in the atom; false = arrow
+                         // starts at the center of the atom
 }
 
 //
-CanvasPos::CanvasPos(CanvasPos &&canvas)
-    : Canvas(std::move(canvas)), _natom(canvas._natom), _ntypat(canvas._ntypat),
-      _typat(std::move(canvas._typat)), _znucl(std::move(canvas._znucl)),
+CanvasPos::CanvasPos(CanvasPos&& canvas)
+    : Canvas(std::move(canvas)),
+      _natom(canvas._natom),
+      _ntypat(canvas._ntypat),
+      _typat(std::move(canvas._typat)),
+      _znucl(std::move(canvas._znucl)),
       _onBorders(std::move(canvas._onBorders)),
       _xcartBorders(std::move(canvas._xcartBorders)),
       _octahedra_z(canvas._octahedra_z),
       _octahedra(std::move(canvas._octahedra)),
-      _hasTranslations(canvas._hasTranslations), _display(canvas._display),
-      _drawSpins(), _bond(canvas._bond), _bondRadius(canvas._bondRadius),
-      _sphere(canvas._sphere), _cylinder(std::move(canvas._cylinder)),
-      _arrow(std::move(canvas._arrow)), _up(), _down(), _octacolor(),
-      _octaDrawAtoms(canvas._octaDrawAtoms), _maxDim(canvas._maxDim),
+      _hasTranslations(canvas._hasTranslations),
+      _display(canvas._display),
+      _drawSpins(),
+      _bond(canvas._bond),
+      _bondRadius(canvas._bondRadius),
+      _sphere(canvas._sphere),
+      _cylinder(std::move(canvas._cylinder)),
+      _arrow(std::move(canvas._arrow)),
+      _up(),
+      _down(),
+      _octacolor(),
+      _octaDrawAtoms(canvas._octaDrawAtoms),
+      _maxDim(canvas._maxDim),
       _forceFactor(canvas._forceFactor) {
   canvas._sphere = nullptr;
   _up[0] = canvas._up[0];
@@ -116,8 +144,8 @@ CanvasPos::CanvasPos(CanvasPos &&canvas)
 
   if (!_octahedra.empty()) {
     for (unsigned i = 0; i < _octahedra.size(); ++i) {
-      Octahedra *tmpocta = new Octahedra(
-          std::move(*dynamic_cast<Octahedra *>(_octahedra[i].get())));
+      Octahedra* tmpocta = new Octahedra(
+          std::move(*dynamic_cast<Octahedra*>(_octahedra[i].get())));
       _octahedra[i].reset(tmpocta);
     }
   }
@@ -143,7 +171,7 @@ void CanvasPos::clear() {
 }
 
 //
-void CanvasPos::setHist(HistData &hist) {
+void CanvasPos::setHist(HistData& hist) {
   try {
     this->clear();
     _natom = hist.natom();
@@ -170,14 +198,14 @@ void CanvasPos::setHist(HistData &hist) {
     std::clog << "Number of atoms: " << _natom << std::endl;
     std::clog << "Number of ionic steps: " << hist.ntime() << std::endl;
 
-    const double *rprimd0 = hist.getRprimd(0);
+    const double* rprimd0 = hist.getRprimd(0);
 
     // Find atoms on borders
     if (geometry::det(rprimd0) > 1e-6) {
       _hasTranslations = true;
       _info = hist.filename();
 
-    } else { // No rprimd
+    } else {  // No rprimd
       _hasTranslations = false;
       std::clog << "Translations are not available." << std::endl;
       _info = hist.filename();
@@ -193,7 +221,7 @@ void CanvasPos::setHist(HistData &hist) {
     if (_natom > 0)
       std::clog << "Starting at time step " << _itime << std::endl;
     typicalDim(-1.f);
-  } catch (Exception &e) {
+  } catch (Exception& e) {
     e.ADD("Failed to set _HIST in canvas", ERRDIV);
     throw e;
   }
@@ -220,23 +248,24 @@ void CanvasPos::updateOctahedra(int z) {
     }
     _octahedra_z.push_back(z);
     std::vector<double> xcartTotal((_natom + _onBorders.size()) * 3);
-    const double *histXcart = _histdata->getXcart(_itime);
-    const double *xred = _histdata->getXred(_itime);
-    const double *rprimd = _histdata->getRprimd(_itime);
+    const double* histXcart = _histdata->getXcart(_itime);
+    const double* xred = _histdata->getXred(_itime);
+    const double* rprimd = _histdata->getRprimd(_itime);
 
     this->buildBorders(_itime, false);
     std::copy_n(&histXcart[0], _natom * 3, &xcartTotal[0]);
-    std::copy_n(&_xcartBorders[0], _onBorders.size() * 3, &xcartTotal[_natom * 3]);
+    std::copy_n(&_xcartBorders[0], _onBorders.size() * 3,
+                &xcartTotal[_natom * 3]);
 
     try {
       for (unsigned iatom = 0; iatom < _natom + _onBorders.size(); ++iatom)
         if (_znucl[_typat[iatom]] == z) {
-          Octahedra *tmpocta = new Octahedra(iatom, _natom, xred,
+          Octahedra* tmpocta = new Octahedra(iatom, _natom, xred,
                                              &xcartTotal[0], rprimd, _opengl);
           _octahedra.push_back(std::unique_ptr<Octahedra>(
-              tmpocta)); // Construct octahedra based on xcart at time 0
+              tmpocta));  // Construct octahedra based on xcart at time 0
         }
-    } catch (Exception &e) {
+    } catch (Exception& e) {
       e.ADD("Abording construction of octahedra", ERRDIV);
       throw e;
     }
@@ -264,15 +293,15 @@ void CanvasPos::updateOctahedra(int z) {
 }
 
 //
-void CanvasPos::refresh(const geometry::vec3d &camin, TextRender &render) {
+void CanvasPos::refresh(const geometry::vec3d& camin, TextRender& render) {
   if (_natom < 1)
     return;
   this->updateHist();
   if (!_opengl)
     return;
 #ifdef HAVE_GL
-  const double *rprimd = _histdata->getRprimd(_itime);
-  const double *xcart = _histdata->getXcart(_itime);
+  const double* rprimd = _histdata->getRprimd(_itime);
+  const double* xcart = _histdata->getXcart(_itime);
   const GLfloat fx[] = {(GLfloat)rprimd[0], (GLfloat)rprimd[3],
                         (GLfloat)rprimd[6]};
   const GLfloat fy[] = {(GLfloat)rprimd[1], (GLfloat)rprimd[4],
@@ -298,7 +327,7 @@ void CanvasPos::refresh(const geometry::vec3d &camin, TextRender &render) {
     this->buildBorders(_itime, _histdata->isPeriodic());
 
   /* Find bond here */
-  std::vector<std::pair<int, int>> bonds; // iatom/distance
+  std::vector<std::pair<int, int>> bonds;  // iatom/distance
   if (_display & DISP_BOND) {
     bonds = this->buildBonds();
   }
@@ -376,7 +405,7 @@ void CanvasPos::refresh(const geometry::vec3d &camin, TextRender &render) {
                 drawBorder.push_back(iatom);
               }
             }
-          } else { // 3
+          } else {  // 3
             for (unsigned iatom = 0; iatom < _onBorders.size(); ++iatom)
               drawBorder.push_back(iatom);
           }
@@ -427,12 +456,16 @@ void CanvasPos::refresh(const geometry::vec3d &camin, TextRender &render) {
       const int id = _octahedra[i]->center();
       geometry::vec3d center;
       if (id < _natom) {
-        center = {{cam[0] - xcart[id * 3], cam[1] - xcart[id * 3 + 1],
-                   cam[2] - xcart[id * 3 + 2]}};
+        center = {
+            {cam[0] - xcart[id * 3], cam[1] - xcart[id * 3 + 1],
+             cam[2] - xcart[id * 3 + 2]}
+        };
       } else {
-        center = {{cam[0] - _xcartBorders[(id - _natom) * 3],
-                   cam[1] - _xcartBorders[(id - _natom) * 3 + 1],
-                   cam[2] - _xcartBorders[(id - _natom) * 3 + 2]}};
+        center = {
+            {cam[0] - _xcartBorders[(id - _natom) * 3],
+             cam[1] - _xcartBorders[(id - _natom) * 3 + 1],
+             cam[2] - _xcartBorders[(id - _natom) * 3 + 2]}
+        };
       }
       drawOrder.push_back(std::make_pair(i, geometry::dot(cam, center)));
     }
@@ -462,12 +495,12 @@ void CanvasPos::refresh(const geometry::vec3d &camin, TextRender &render) {
 
           Octahedra::u3f na;
           if (k == 0 && j == 0 && i == 0) {
-            for (auto &iocta : drawOrder)
+            for (auto& iocta : drawOrder)
               if ((_display & DISP_BORDER) ||
                   (_octahedra[iocta.first]->center() < _natom))
                 _octahedra[iocta.first]->build(rprimd, xcart, na);
           } else {
-            for (auto &iocta : drawOrder)
+            for (auto& iocta : drawOrder)
               if ((_display & DISP_BORDER) ||
                   (_octahedra[iocta.first]->center() < _natom))
                 _octahedra[iocta.first]->build(rprimd, nullptr, na);
@@ -475,7 +508,7 @@ void CanvasPos::refresh(const geometry::vec3d &camin, TextRender &render) {
 
           if (_octaDrawAtoms && !_octahedra.empty()) {
             _sphere->push();
-            for (auto &a : na) {
+            for (auto& a : na) {
               const int znucl = _znucl[_typat[a.first]];
               CanvasPos::drawAtom(znucl, a.second[0], a.second[1], a.second[2]);
               if (_display & (DISP_NAME | DISP_ID | DISP_ZNUCL)) {
@@ -501,11 +534,11 @@ void CanvasPos::refresh(const geometry::vec3d &camin, TextRender &render) {
 
           if (_light)
             glDisable(GL_LIGHTING);
-          for (auto &iocta : drawOrder) {
+          for (auto& iocta : drawOrder) {
             auto center = _octahedra[iocta.first]->center();
             if ((_display & DISP_BORDER) || (center < _natom)) {
               float color[4];
-              float *atcolor = MendeTable.color[_znucl[_typat[center]]];
+              float* atcolor = MendeTable.color[_znucl[_typat[center]]];
               color[0] = (_octacolor[0] + atcolor[0]) / 2;
               color[1] = (_octacolor[1] + atcolor[1]) / 2;
               color[2] = (_octacolor[2] + atcolor[2]) / 2;
@@ -557,7 +590,7 @@ void CanvasPos::drawAtom(const int znucl, GLfloat posX, GLfloat posY,
 void CanvasPos::drawCell() {
 #ifdef HAVE_GL
 
-  const double *rprimd = _histdata->getRprimd(_itime);
+  const double* rprimd = _histdata->getRprimd(_itime);
   const GLfloat x[] = {(GLfloat)rprimd[0], (GLfloat)rprimd[3],
                        (GLfloat)rprimd[6]};
   const GLfloat y[] = {(GLfloat)rprimd[1], (GLfloat)rprimd[4],
@@ -614,7 +647,7 @@ void CanvasPos::drawCell() {
   } else {
     double xmean = 0.0, ymean = 0.0, zmean = 0.0;
     double masstot = 0.0;
-    const double *xcart = _histdata->getXcart(_itime);
+    const double* xcart = _histdata->getXcart(_itime);
     for (int iatom = 0; iatom < _natom; ++iatom) {
       masstot += MendeTable.mass[_znucl[_typat[iatom]]];
       xmean += (xcart[3 * iatom] * MendeTable.mass[_znucl[_typat[iatom]]]);
@@ -630,7 +663,7 @@ void CanvasPos::drawCell() {
 #endif
 }
 
-void CanvasPos::drawCell(const double *rprimd) {
+void CanvasPos::drawCell(const double* rprimd) {
 #ifdef HAVE_GL
 
   const GLfloat x[] = {(GLfloat)rprimd[0], (GLfloat)rprimd[3],
@@ -693,14 +726,20 @@ float CanvasPos::typicalDim(float reset) {
   _maxDim *= reset;
   if (_ntime > 0 && _maxDim < 0.f) {
     float acell[3];
-    const double *rprimd = _histdata->getRprimd(0);
-    const double *xcart = _histdata->getXcart(0);
-    acell[0] = static_cast<float>(
-        _translate[0] * geometry::norm({{rprimd[0], rprimd[3], rprimd[6]}}));
-    acell[1] = static_cast<float>(
-        _translate[1] * geometry::norm({{rprimd[1], rprimd[4], rprimd[7]}}));
-    acell[2] = static_cast<float>(
-        _translate[2] * geometry::norm({{rprimd[2], rprimd[5], rprimd[8]}}));
+    const double* rprimd = _histdata->getRprimd(0);
+    const double* xcart = _histdata->getXcart(0);
+    acell[0] = static_cast<float>(_translate[0] *
+                                  geometry::norm({
+                                      {rprimd[0], rprimd[3], rprimd[6]}
+    }));
+    acell[1] = static_cast<float>(_translate[1] *
+                                  geometry::norm({
+                                      {rprimd[1], rprimd[4], rprimd[7]}
+    }));
+    acell[2] = static_cast<float>(_translate[2] *
+                                  geometry::norm({
+                                      {rprimd[2], rprimd[5], rprimd[8]}
+    }));
     _maxDim = *std::max_element(acell, acell + 3);
     if (std::fabs(_maxDim) < 0.000001f)
       _maxDim = 1.1f * *std::max_element(xcart, xcart + _natom);
@@ -711,12 +750,12 @@ float CanvasPos::typicalDim(float reset) {
     return _maxDim;
 }
 
-void CanvasPos::drawBonds(std::vector<std::pair<int, int>> &bonds) {
+void CanvasPos::drawBonds(std::vector<std::pair<int, int>>& bonds) {
 #ifdef HAVE_GL
   if (!bonds.empty()) {
     using namespace geometry;
     _cylinder.push();
-    const double *xcart = _histdata->getXcart(_itime);
+    const double* xcart = _histdata->getXcart(_itime);
     for (auto hb = bonds.begin(); hb != bonds.end(); ++hb) {
       const int i1 = hb->first;
       const int i2 = hb->second;
@@ -724,12 +763,12 @@ void CanvasPos::drawBonds(std::vector<std::pair<int, int>> &bonds) {
       const unsigned t2 = _typat[i2];
       const double r1 = MendeTable.rcov[_znucl[t1]];
       const double r2 = MendeTable.rcov[_znucl[t2]];
-      const float *c1 = MendeTable.color[_znucl[t1]];
-      const float *c2 = MendeTable.color[_znucl[t2]];
+      const float* c1 = MendeTable.color[_znucl[t1]];
+      const float* c2 = MendeTable.color[_znucl[t2]];
       const double prop = 1. / (r1 + r2);
-      const double *xcart1 =
+      const double* xcart1 =
           (i1 < _natom) ? &xcart[3 * i1] : &_xcartBorders[3 * (i1 - _natom)];
-      const double *xcart2 =
+      const double* xcart2 =
           (i2 < _natom) ? &xcart[3 * i2] : &_xcartBorders[3 * (i2 - _natom)];
       double middle[3];
       for (unsigned i = 0; i < 3; ++i)
@@ -764,24 +803,24 @@ void CanvasPos::drawSpins(unsigned batom) {
       const float length =
           _drawSpins[3]
               ? 2.f * (float)MendeTable.radius[znucl] *
-                    (1.f + nn * 0.5f)                           // Relatif
-              : nradius * (float)MendeTable.radius[znucl] + nn; // Absolute
+                    (1.f + nn * 0.5f)                            // Relatif
+              : nradius * (float)MendeTable.radius[znucl] + nn;  // Absolute
       const float inv_nn = 1.f / nn;
       const float nprod = sqrt(spiny * spiny + spinx * spinx);
       const float angle =
           ((spinz < 0.) ? 180.f + 180.f / 3.14f * asin(nprod * inv_nn)
                         : -180.f / 3.14f * asin(nprod * inv_nn));
-      const float scale = 0.5f * length / nn; // OK
+      const float scale = 0.5f * length / nn;  // OK
       const float tol =
           ((std::fabs(spinx) + std::fabs(spiny)) > 0.001f ? 0.0f : 0.001f);
 
-      if (_drawSpins[4]) // arrow centered in the atom
+      if (_drawSpins[4])  // arrow centered in the atom
         glTranslatef(x - spinx * scale, y - spiny * scale,
-                     z - spinz * scale); // OK
+                     z - spinz * scale);  // OK
       else
-        glTranslatef(x, y, z); // OK
+        glTranslatef(x, y, z);  // OK
       glRotatef(angle, spiny + tol, -spinx + tol,
-                0.0f); // Keep the +1e-7 to avoid a rotation around (0,0,0)
+                0.0f);  // Keep the +1e-7 to avoid a rotation around (0,0,0)
       if (colinearZ) {
         if (spinz > 0) {
           glColor3fv(&_up[0]);
@@ -797,9 +836,9 @@ void CanvasPos::drawSpins(unsigned batom) {
   };
 
   if (_histdata->getSpinat(_itime) != nullptr) {
-    const double *xcart = _histdata->getXcart(_itime);
-    const double *spinat = _histdata->getSpinat(_itime);
-    if (batom != (unsigned)-1) { // Only for atoms on border
+    const double* xcart = _histdata->getXcart(_itime);
+    const double* spinat = _histdata->getSpinat(_itime);
+    if (batom != (unsigned)-1) {  // Only for atoms on border
       _arrow.push();
       drawOneSpeen(&spinat[_onBorders[batom].first * 3],
                    _xcartBorders[3 * batom + 0], _xcartBorders[3 * batom + 1],
@@ -827,13 +866,13 @@ void CanvasPos::drawForces(unsigned batom) {
     return;
 #ifdef HAVE_GL
   if (_histdata->getFcart(_itime) != nullptr) {
-    const double *xcart = _histdata->getXcart(_itime);
-    const double *fcart = _histdata->getFcart(_itime);
+    const double* xcart = _histdata->getXcart(_itime);
+    const double* fcart = _histdata->getFcart(_itime);
     std::vector<double> scaled(fcart, fcart + 3 * _natom);
-    for (auto &s : scaled)
+    for (auto& s : scaled)
       s *= _forceFactor;
     glColor3f(1, 0, 0);
-    if (batom != (unsigned)-1) { // Only for atoms on border
+    if (batom != (unsigned)-1) {  // Only for atoms on border
       _arrow.push();
       glColor3fv(&MendeTable.color[_znucl[_typat[_natom + batom]]][0]);
 
@@ -855,7 +894,7 @@ void CanvasPos::drawForces(unsigned batom) {
 }
 
 //
-void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
+void CanvasPos::my_alter(std::string token, std::istringstream& stream) {
   std::ostringstream out;
   std::string line;
   size_t pos = stream.tellg();
@@ -892,8 +931,8 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
       stream.clear();
     }
   } else if (token == "average") {
-    HistData *hist = nullptr;
-    HistData *backup = _histdata.release();
+    HistData* hist = nullptr;
+    HistData* backup = _histdata.release();
     try {
       hist = backup->average(_tbegin, _tend);
       auto save = _octahedra_z;
@@ -903,7 +942,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
       if (_status == PAUSE)
         _status = UPDATE;
       delete backup;
-    } catch (Exception &e) {
+    } catch (Exception& e) {
       e.ADD("Could not get the averaged HistData object", ERRDIV);
       if (hist != nullptr) {
         delete hist;
@@ -923,13 +962,13 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
         for (auto z : save)
           this->updateOctahedra(z);
       }
-    } catch (Exception &e) {
+    } catch (Exception& e) {
       e.ADD("Error while reading file " + _info, ERRDIV);
       throw e;
     }
   } else if (token == "c" || token == "color") {
     unsigned c[3];
-    float *tomodify = nullptr;
+    float* tomodify = nullptr;
     int z;
     auto pos = stream.tellg();
     stream >> z;
@@ -975,7 +1014,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
       this->setHist(*myHist);
       for (auto z : save)
         this->updateOctahedra(z);
-    } catch (Exception &e) {
+    } catch (Exception& e) {
       _histdata.reset(myHist);
       throw e;
     }
@@ -1087,7 +1126,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
     if (!stream.fail())
       _bond = (h < 1e-1) ? -1.0 : 1 + h;
   } else if (token == "rad" || token == "radius") {
-    double *tomodify = nullptr;
+    double* tomodify = nullptr;
     int z;
     double radius;
     auto pos = stream.tellg();
@@ -1117,7 +1156,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
     } else
       throw EXCEPTION("Radius must be positive", ERRDIV);
   } else if (token == "rcov") {
-    double *tomodify = nullptr;
+    double* tomodify = nullptr;
     int z;
     double radius;
     auto pos = stream.tellg();
@@ -1190,7 +1229,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
       if (_histdata != nullptr) {
         try {
           _histdata->moveAtom(_itime, iatom, red[0], red[1], red[2]);
-        } catch (Exception &e) {
+        } catch (Exception& e) {
           e.ADD("Failed to move atom", ERRDIV);
           throw e;
         }
@@ -1221,7 +1260,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
       if (_histdata == nullptr)
         throw EXCEPTION("No data loaded", ERRDIV);
       _histdata->printThermo(_tbegin, _tend);
-    } catch (Exception &e) {
+    } catch (Exception& e) {
       throw e;
     }
   } else if (token == "shift") {
@@ -1235,7 +1274,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
           _histdata->shiftOrigin((all == "all" ? -1 : _itime), red[0], red[1],
                                  red[2]);
           this->buildBorders((all == "all" ? 0 : _itime), true);
-        } catch (Exception &e) {
+        } catch (Exception& e) {
           e.ADD("Failed to shift origin", ERRDIV);
           throw e;
         }
@@ -1254,23 +1293,23 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
       if (!stream)
         break;
       switch (direction) {
-      case 'x':
-        _drawSpins[0] = true;
-        break;
-      case 'y':
-        _drawSpins[1] = true;
-        break;
-      case 'z':
-        _drawSpins[2] = true;
-        break;
-      case '\0':
-        exit = true;
-        break;
-      case ' ':
-        break;
-      default:
-        throw EXCEPTION("Bad direction", ERRDIV);
-        break;
+        case 'x':
+          _drawSpins[0] = true;
+          break;
+        case 'y':
+          _drawSpins[1] = true;
+          break;
+        case 'z':
+          _drawSpins[2] = true;
+          break;
+        case '\0':
+          exit = true;
+          break;
+        case ' ':
+          break;
+        default:
+          throw EXCEPTION("Bad direction", ERRDIV);
+          break;
       }
     }
     stream.clear();
@@ -1289,7 +1328,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
   } else if (token == "spin_origin") {
     try {
       _drawSpins[4] = parser.getToken<bool>("centered");
-    } catch (Exception &E) {
+    } catch (Exception& E) {
       throw EXCEPTION("Provite the token centered=(0|1)", ERRDIV);
     }
   }
@@ -1309,7 +1348,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
     unsigned spgnum = 0;
     std::string spgname;
     double tol;
-    stream >> tol; // bohr
+    stream >> tol;  // bohr
     if (stream.fail())
       tol = 0.01;
     try {
@@ -1318,7 +1357,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
       spgnum = _histdata->getSpgNum(_itime, tol, &spgname);
       out << "Space group " << spgnum << ": " << spgname;
       throw EXCEPTION(out.str(), ERRCOM);
-    } catch (Exception &e) {
+    } catch (Exception& e) {
       throw e;
     }
   } else if (token == "typat") {
@@ -1336,7 +1375,7 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
           _histdata->typeAtom(iatom, typat);
           _typat[iatom] = typat;
           this->buildBorders(0, true);
-        } catch (Exception &e) {
+        } catch (Exception& e) {
           e.ADD("Failed to change atom type", ERRDIV);
           throw e;
         }
@@ -1350,8 +1389,8 @@ void CanvasPos::my_alter(std::string token, std::istringstream &stream) {
     std::string format, name;
     stream >> format;
     if (!stream.fail()) {
-      Dtset *dttrial = nullptr;
-      double tolerance = 0.0010; // bohr
+      Dtset* dttrial = nullptr;
+      double tolerance = 0.0010;  // bohr
       if (format == "dtset" || format == "cif") {
         dttrial = new Dtset(*_histdata, _itime);
       } else if (format == "POSCAR" || format == "poscar") {
@@ -1415,29 +1454,34 @@ void CanvasPos::buildBorders(unsigned itime, bool findBorder) {
   // Atoms on border
   if (_histdata == nullptr)
     return;
-  const double *xred = _histdata->getXred(itime);
-  const double *rprimd = _histdata->getRprimd(itime);
+  const double* xred = _histdata->getXred(itime);
+  const double* rprimd = _histdata->getRprimd(itime);
 
   if (findBorder) {
     _onBorders.clear();
     double normvec = 0.0;
-    const double nx =
-        ((normvec = geometry::norm({{rprimd[0], rprimd[3], rprimd[6]}})) < 1e-6
-             ? 0.0
-             : 1.2 / normvec);
-    const double ny =
-        ((normvec = geometry::norm({{rprimd[1], rprimd[4], rprimd[7]}})) < 1e-6
-             ? 0.0
-             : 1.2 / normvec);
-    const double nz =
-        ((normvec = geometry::norm({{rprimd[2], rprimd[5], rprimd[8]}})) < 1e-6
-             ? 0.0
-             : 1.2 / normvec);
+    const double nx = ((normvec = geometry::norm({
+                            {rprimd[0], rprimd[3], rprimd[6]}
+    })) < 1e-6
+                           ? 0.0
+                           : 1.2 / normvec);
+    const double ny = ((normvec = geometry::norm({
+                            {rprimd[1], rprimd[4], rprimd[7]}
+    })) < 1e-6
+                           ? 0.0
+                           : 1.2 / normvec);
+    const double nz = ((normvec = geometry::norm({
+                            {rprimd[2], rprimd[5], rprimd[8]}
+    })) < 1e-6
+                           ? 0.0
+                           : 1.2 / normvec);
     const double mx = 1 - nx;
     const double my = 1 - ny;
     const double mz = 1 - nz;
     for (int iatom = 0; iatom < _natom; ++iatom) {
-      geometry::vec3d shift({{0, 0, 0}});
+      geometry::vec3d shift({
+          {0, 0, 0}
+      });
       if (xred[iatom * 3] <= nx || xred[iatom * 3] >= mx) {
         shift[0] = (xred[iatom * 3] < 0.5 ? 1 : -1);
         _onBorders.push_back(std::make_pair(iatom, shift));
@@ -1455,7 +1499,9 @@ void CanvasPos::buildBorders(unsigned itime, bool findBorder) {
           _onBorders.push_back(std::make_pair(iatom, shift));
         }
       }
-      shift = {{0, 0, 0}};
+      shift = {
+          {0, 0, 0}
+      };
       if (xred[iatom * 3 + 1] <= ny || xred[iatom * 3 + 1] >= my) {
         shift[1] = (xred[iatom * 3 + 1] < 0.5 ? 1 : -1);
         _onBorders.push_back(std::make_pair(iatom, shift));
@@ -1464,7 +1510,9 @@ void CanvasPos::buildBorders(unsigned itime, bool findBorder) {
           _onBorders.push_back(std::make_pair(iatom, shift));
         }
       }
-      shift = {{0, 0, 0}};
+      shift = {
+          {0, 0, 0}
+      };
       if (xred[iatom * 3 + 2] <= nz || xred[iatom * 3 + 2] >= mz) {
         shift[2] = (xred[iatom * 3 + 2] < 0.5 ? 1 : -1);
         _onBorders.push_back(std::make_pair(iatom, shift));
@@ -1472,14 +1520,14 @@ void CanvasPos::buildBorders(unsigned itime, bool findBorder) {
     }
 
     _typat.resize(_natom);
-    for (auto &atom : _onBorders) {
+    for (auto& atom : _onBorders) {
       _typat.push_back(_typat[atom.first]);
     }
     _xcartBorders.resize(_onBorders.size() * 3);
   }
 
   int batom = 0;
-  for (auto &atom : _onBorders) {
+  for (auto& atom : _onBorders) {
     GLfloat xredAtom[3] = {
         (GLfloat)(xred[atom.first * 3] + atom.second[0]),
         (GLfloat)(xred[atom.first * 3 + 1] + atom.second[1]),
@@ -1498,9 +1546,9 @@ void CanvasPos::buildBorders(unsigned itime, bool findBorder) {
 }
 
 std::vector<std::pair<int, int>> CanvasPos::buildBonds() {
-  std::vector<std::pair<int, int>> bonds; // iatom/distance
+  std::vector<std::pair<int, int>> bonds;  // iatom/distance
   const double b2 = _bond * _bond;
-  const double *xcart = _histdata->getXcart(_itime);
+  const double* xcart = _histdata->getXcart(_itime);
   int nimage = (int)_histdata->nimage();
   for (int img = 0; img < nimage; ++img) {
     int first = img * _natom / nimage;
@@ -1510,13 +1558,15 @@ std::vector<std::pair<int, int>> CanvasPos::buildBonds() {
       const unsigned typ1 = _typat[iatom];
       const double rad1 = MendeTable.rcov[_znucl[typ1]];
       geometry::vec3d pos = {
-          {xcart[3 * iatom], xcart[3 * iatom + 1], xcart[3 * iatom + 2]}};
+          {xcart[3 * iatom], xcart[3 * iatom + 1], xcart[3 * iatom + 2]}
+      };
       for (int hatom = iatom + 1; hatom < last; ++hatom) {
         unsigned typ2 = _typat[hatom];
         const double blength = rad1 + MendeTable.rcov[_znucl[typ2]];
-        geometry::vec3d hpos = {{xcart[3 * hatom] - pos[0],
-                                 xcart[3 * hatom + 1] - pos[1],
-                                 xcart[3 * hatom + 2] - pos[2]}};
+        geometry::vec3d hpos = {
+            {xcart[3 * hatom] - pos[0], xcart[3 * hatom + 1] - pos[1],
+             xcart[3 * hatom + 2] - pos[2]}
+        };
         double norm2 = geometry::dot(hpos, hpos);
         if (norm2 < (blength * blength) * b2)
           bonds.push_back(std::make_pair(iatom, hatom));
@@ -1528,9 +1578,11 @@ std::vector<std::pair<int, int>> CanvasPos::buildBonds() {
           if (atomref >= first && atomref < last) {
             unsigned typ2 = _typat[atomref];
             const double blength = rad1 + MendeTable.rcov[_znucl[typ2]];
-            geometry::vec3d hpos = {{_xcartBorders[3 * batom] - pos[0],
-                                     _xcartBorders[3 * batom + 1] - pos[1],
-                                     _xcartBorders[3 * batom + 2] - pos[2]}};
+            geometry::vec3d hpos = {
+                {_xcartBorders[3 * batom] - pos[0],
+                 _xcartBorders[3 * batom + 1] - pos[1],
+                 _xcartBorders[3 * batom + 2] - pos[2]}
+            };
             double norm2 = geometry::dot(hpos, hpos);
             if (norm2 < (blength * blength) * b2)
               bonds.push_back(std::make_pair(iatom, _natom + batom));
@@ -1545,18 +1597,21 @@ std::vector<std::pair<int, int>> CanvasPos::buildBonds() {
         if (atomref1 >= first && atomref1 < last) {
           const unsigned typ1 = _typat[atomref1];
           const double rad1 = MendeTable.rcov[_znucl[typ1]];
-          geometry::vec3d pos = {{_xcartBorders[3 * batom1],
-                                  _xcartBorders[3 * batom1 + 1],
-                                  _xcartBorders[3 * batom1 + 2]}};
+          geometry::vec3d pos = {
+              {_xcartBorders[3 * batom1], _xcartBorders[3 * batom1 + 1],
+               _xcartBorders[3 * batom1 + 2]}
+          };
           // Border - Border
           for (unsigned batom2 = 0; batom2 < _onBorders.size(); ++batom2) {
             int atomref2 = _onBorders[batom2].first;
             if (atomref2 >= first && atomref2 < last) {
               int typ2 = _typat[atomref2];
               const double blength = rad1 + MendeTable.rcov[_znucl[typ2]];
-              geometry::vec3d hpos = {{_xcartBorders[3 * batom2] - pos[0],
-                                       _xcartBorders[3 * batom2 + 1] - pos[1],
-                                       _xcartBorders[3 * batom2 + 2] - pos[2]}};
+              geometry::vec3d hpos = {
+                  {_xcartBorders[3 * batom2] - pos[0],
+                   _xcartBorders[3 * batom2 + 1] - pos[1],
+                   _xcartBorders[3 * batom2 + 2] - pos[2]}
+              };
               double norm2 = geometry::dot(hpos, hpos);
               if (norm2 < (blength * blength) * b2)
                 bonds.push_back(
@@ -1571,13 +1626,13 @@ std::vector<std::pair<int, int>> CanvasPos::buildBonds() {
 }
 
 //
-void CanvasPos::getBondInfo(double &rad, double &factor) const {
+void CanvasPos::getBondInfo(double& rad, double& factor) const {
   rad = _bondRadius;
   factor = _bond - 1.;
 }
 
-void CanvasPos::getSpinDirection(bool &x, bool &y, bool &z, bool &relative,
-                                 bool &centered) const {
+void CanvasPos::getSpinDirection(bool& x, bool& y, bool& z, bool& relative,
+                                 bool& centered) const {
   x = _drawSpins[0];
   y = _drawSpins[1];
   z = _drawSpins[2];
@@ -1585,15 +1640,15 @@ void CanvasPos::getSpinDirection(bool &x, bool &y, bool &z, bool &relative,
   centered = _drawSpins[4];
 }
 
-std::vector<int> CanvasPos::getOctahedra(bool &drawAtoms) const {
+std::vector<int> CanvasPos::getOctahedra(bool& drawAtoms) const {
   drawAtoms = _octaDrawAtoms;
   return _octahedra_z;
 }
 
-const float *CanvasPos::getOctahedraColor() const { return _octacolor; }
+const float* CanvasPos::getOctahedraColor() const { return _octacolor; }
 
 //
-void CanvasPos::help(std::ostream &out) {
+void CanvasPos::help(std::ostream& out) {
   using std::endl;
   using std::setw;
   out << endl

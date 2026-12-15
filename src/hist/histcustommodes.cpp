@@ -24,18 +24,19 @@
  */
 
 #include "hist/histcustommodes.hpp"
+
+#include <chrono>
+
 #include "base/fraction.hpp"
 #include "base/phys.hpp"
 #include "base/unitconverter.hpp"
 #include "io/dtset.hpp"
 #include "phonons/supercell.hpp"
-#include <chrono>
 
 void HistCustomModes::buildHist(
-    const geometry::vec3d &qptGrid, const double temperature,
-    const std::map<StrainDistBound, double> &strainBounds,
+    const geometry::vec3d& qptGrid, const double temperature,
+    const std::map<StrainDistBound, double>& strainBounds,
     const unsigned ntime) {
-
   this->initRandomEngine();
   this->zachariasAmplitudes(temperature, ntime, qptGrid);
   this->strainDist(strainBounds, ntime);
@@ -62,7 +63,7 @@ void HistCustomModes::buildHist(
           Supercell supercell(supercellRef);
           this->buildInsert(supercell, itime);
         }
-      } catch (Exception &e) {
+      } catch (Exception& e) {
         std::cerr << e.fullWhat() << std::endl;
       }
 #ifdef HAVE_CPPTHREAD
@@ -72,9 +73,9 @@ void HistCustomModes::buildHist(
 }
 
 void HistCustomModes::addNoiseToHist(
-    const HistData &hist, const double temperature,
-    const std::map<StrainDistBound, double> &strainBounds,
-    const std::function<void()> &callback) {
+    const HistData& hist, const double temperature,
+    const std::map<StrainDistBound, double>& strainBounds,
+    const std::function<void()>& callback) {
   // hist.waitTime(hist._ntime); // This is handle indirectly Dtset construtor
   // in hist->get* functions
   unsigned ntime = hist.ntime();
@@ -105,10 +106,12 @@ void HistCustomModes::addNoiseToHist(
 #endif
 }
 
-void HistCustomModes::animateModes(const DispDB::qptTree &condensedModes,
+void HistCustomModes::animateModes(const DispDB::qptTree& condensedModes,
                                    const unsigned ntime) {
   // First, find smallest qpt to build the supercell
-  geometry::vec3d qpt = {{1.0, 1.0, 1.0}};
+  geometry::vec3d qpt = {
+      {1.0, 1.0, 1.0}
+  };
   const double tol = 1e-6;
 
   for (auto it = condensedModes.begin(); it != condensedModes.end(); ++it) {
@@ -132,7 +135,7 @@ void HistCustomModes::animateModes(const DispDB::qptTree &condensedModes,
       throw EXCEPTION("natoms are different in DB and reference structure",
                       ERRDIV);
     Supercell supercellRef(_reference, qpt);
-    if (ntime > 1) { // Build an animation
+    if (ntime > 1) {  // Build an animation
       this->setTryToMap(false);
       this->reserve(ntime, supercellRef);
       const double dtheta = phys::pi / (double)ntime;
@@ -152,7 +155,7 @@ void HistCustomModes::animateModes(const DispDB::qptTree &condensedModes,
                    qpt != condensedModes.end(); ++qpt) {
                 for (auto vib : qpt->second) {
                   supercell.makeDisplacement(qpt->first, _db, vib.imode,
-                                             vib.amplitude, vib.phase+theta);
+                                             vib.amplitude, vib.phase + theta);
                 }
               }
               this->push(supercell);
@@ -160,7 +163,7 @@ void HistCustomModes::animateModes(const DispDB::qptTree &condensedModes,
 #ifdef HAVE_CPPTHREAD
           });
 #endif
-    } else { // Display vectors
+    } else {  // Display vectors
       for (auto qpt = condensedModes.begin(); qpt != condensedModes.end();
            ++qpt) {
         for (auto vib : qpt->second) {
@@ -173,9 +176,10 @@ void HistCustomModes::animateModes(const DispDB::qptTree &condensedModes,
   }
 }
 
-void HistCustomModes::animateAngularMoment(const DispDB::qptTree &condensedModes, const unsigned ntime) {
+void HistCustomModes::animateAngularMoment(
+    const DispDB::qptTree& condensedModes, const unsigned ntime) {
   if (ntime > 1) {
-    throw EXCEPTION("Not yet implemented",ERRDIV);
+    throw EXCEPTION("Not yet implemented", ERRDIV);
   }
   /*
   this->buildFromDtset(_reference);
@@ -191,7 +195,7 @@ void HistCustomModes::animateAngularMoment(const DispDB::qptTree &condensedModes
 
 void HistCustomModes::zachariasAmplitudes(const double temperature,
                                           const unsigned ntime,
-                                          const geometry::vec3d &supercell) {
+                                          const geometry::vec3d& supercell) {
   _condensedModes.clear();
   if (temperature < 1e-3)
     return;
@@ -232,39 +236,39 @@ void HistCustomModes::zachariasAmplitudes(const double temperature,
           double energy = _db.getEnergyMode(iqpt, imode);
           if (energy < 0) {
             switch (_instableModes) {
-            case Ignore:
-              break;
-            case Constant:
-              amplitudes.push_back({imode, _instableAmplitude, energy});
-              continue;
-              break;
-            case Absolute:
-              energy = -energy;
-              break;
+              case Ignore:
+                break;
+              case Constant:
+                amplitudes.push_back({imode, _instableAmplitude, 0, energy});
+                continue;
+                break;
+              case Absolute:
+                energy = -energy;
+                break;
             }
           }
           if (energy < 1e-6)
-            continue; // avoid gamma acoustic modes
+            continue;  // avoid gamma acoustic modes
           const double rng =
               (_randomType == Uniform ? uniformDistrib(_randomEngine)
                                       : normalDistrib(_randomEngine));
           double sigma = 0;
           switch (_statistics) {
-          case Classical: {
-            sigma = sqrt(temperature_Ha / phys::amu_emass) / energy;
-            break;
+            case Classical: {
+              sigma = sqrt(temperature_Ha / phys::amu_emass) / energy;
+              break;
+            }
+            case Quantum: {
+              sigma = sqrt((phys::BoseEinstein(energy, temperature_Ha) + 0.5) /
+                           (energy * phys::amu_emass));
+              break;
+            }
           }
-          case Quantum: {
-            sigma = sqrt((phys::BoseEinstein(energy, temperature_Ha) + 0.5) /
-                         (energy * phys::amu_emass));
-            break;
-          }
-          }
-          sigma *= phys::b2A * rng; // convert sigma to correct unit
-          amplitudes.push_back({imode, sigma, energy});
+          sigma *= phys::b2A * rng;  // convert sigma to correct unit
+          amplitudes.push_back({imode, sigma, 0, energy});
         }
         conf[qpt] = amplitudes;
-      } catch (Exception &e) {
+      } catch (Exception& e) {
         std::stringstream erreur;
         erreur << "Qpt " << geometry::to_string(qpt);
         erreur << " is not in DispDB -> ignored";
@@ -283,7 +287,7 @@ void HistCustomModes::setInstableAmplitude(const double instableAmplitude) {
 }
 
 void HistCustomModes::strainDist(
-    const std::map<StrainDistBound, double> &distBounds, const unsigned ntime) {
+    const std::map<StrainDistBound, double>& distBounds, const unsigned ntime) {
   geometry::mat3d zero = {0};
   _strainDist.clear();
   if (distBounds.size() == 0)
@@ -339,12 +343,14 @@ void HistCustomModes::strainDist(
     }
   } else if (_randomType == Normal) {
     // avoid assert if deviation is 0 -> set 0.1
-    std::normal_distribution<double> isoRng((isoMax + isoMin) / 2,
-                                            iso ? std::abs(isoMax - isoMin) / 6 : 0.1);
-    std::normal_distribution<double> tetraRng((tetraMax + tetraMin) / 2,
-                                              tetra ? std::abs(tetraMax - tetraMin) / 6 : 0.1);
-    std::normal_distribution<double> shearRng((shearMax + shearMin) / 2,
-                                              shear ? std::abs(shearMax - shearMin) / 6 : 0.1);
+    std::normal_distribution<double> isoRng(
+        (isoMax + isoMin) / 2, iso ? std::abs(isoMax - isoMin) / 6 : 0.1);
+    std::normal_distribution<double> tetraRng(
+        (tetraMax + tetraMin) / 2,
+        tetra ? std::abs(tetraMax - tetraMin) / 6 : 0.1);
+    std::normal_distribution<double> shearRng(
+        (shearMax + shearMin) / 2,
+        shear ? std::abs(shearMax - shearMin) / 6 : 0.1);
     for (unsigned itime = 0; itime < ntime; ++itime) {
       std::array<double, 3> amplitudes({0});
       if (iso)
@@ -358,8 +364,8 @@ void HistCustomModes::strainDist(
   }
 }
 
-geometry::mat3d
-HistCustomModes::getStrainMatrix(const std::array<double, 3> &amplitudes) {
+geometry::mat3d HistCustomModes::getStrainMatrix(
+    const std::array<double, 3>& amplitudes) {
   using geometry::mat3d;
   using geometry::operator+;
   geometry::mat3d strainTot = {0};
@@ -414,22 +420,22 @@ void HistCustomModes::setStrainShearDir(bool xy, bool xz, bool yz) {
     _strainShearDir.push_back(StrainDir::yz);
 }
 
-void HistCustomModes::rotateStrain(geometry::mat3d &strainMatrix,
+void HistCustomModes::rotateStrain(geometry::mat3d& strainMatrix,
                                    const StrainType type) {
   using namespace geometry;
 
-  std::vector<StrainDir> *direction = nullptr;
+  std::vector<StrainDir>* direction = nullptr;
   switch (type) {
-  case Tetra: {
-    direction = &_strainTetraDir;
-    break;
-  }
-  case Shear: {
-    direction = &_strainShearDir;
-    break;
-  }
-  default:
-    throw EXCEPTION("Rotation not allowed for this type of strain", ERRDIV);
+    case Tetra: {
+      direction = &_strainTetraDir;
+      break;
+    }
+    case Shear: {
+      direction = &_strainShearDir;
+      break;
+    }
+    default:
+      throw EXCEPTION("Rotation not allowed for this type of strain", ERRDIV);
   }
   unsigned nchoice = direction->size();
   if (nchoice == 0)
@@ -439,28 +445,38 @@ void HistCustomModes::rotateStrain(geometry::mat3d &strainMatrix,
   int rotStrain = randomDistrib(_randomEngine);
   mat3d rotMatrix = {1, 0, 0, 0, 1, 0, 0, 0, 1};
   switch (direction->at(rotStrain)) {
-  case x:
-  case yz:
-    rotMatrix = {0, 0, 1, 0, 1, 0, 1, 0, 0};
-    break;
-  case y:
-  case xz:
-    rotMatrix = {1, 0, 0, 0, 0, 1, 0, 1, 0};
-    break;
+    case x:
+    case yz:
+      rotMatrix = {0, 0, 1, 0, 1, 0, 1, 0, 0};
+      break;
+    case y:
+    case xz:
+      rotMatrix = {1, 0, 0, 0, 0, 1, 0, 1, 0};
+      break;
 
-  case z:
-  case xy:
-    break;
+    case z:
+    case xy:
+      break;
   }
 
   strainMatrix = rotMatrix * (strainMatrix * rotMatrix);
 }
 
-HistCustomModes::HistCustomModes(Dtset &dtset, DispDB &db)
-    : HistDataDtset(), _reference(dtset), _db(db), _condensedModes(),
-      _seedType(Random), _seed(42), _instableModes(Absolute),
-      _instableAmplitude(1), _strainTypes(false), _strainTetraDir(),
-      _strainShearDir(), _strainDist(), _randomEngine(), _randomType(Normal),
+HistCustomModes::HistCustomModes(Dtset& dtset, DispDB& db)
+    : HistDataDtset(),
+      _reference(dtset),
+      _db(db),
+      _condensedModes(),
+      _seedType(Random),
+      _seed(42),
+      _instableModes(Absolute),
+      _instableAmplitude(1),
+      _strainTypes(false),
+      _strainTetraDir(),
+      _strainShearDir(),
+      _strainDist(),
+      _randomEngine(),
+      _randomType(Normal),
       _statistics(Classical) {}
 
 //
@@ -468,13 +484,13 @@ HistCustomModes::SeedType HistCustomModes::seedType() const {
   return _seedType;
 }
 
-void HistCustomModes::setSeedType(const SeedType &seedType) {
+void HistCustomModes::setSeedType(const SeedType& seedType) {
   _seedType = seedType;
 }
 
 unsigned HistCustomModes::seed() const { return _seed; }
 
-void HistCustomModes::setSeed(const unsigned &seed) { _seed = seed; }
+void HistCustomModes::setSeed(const unsigned& seed) { _seed = seed; }
 
 void HistCustomModes::setRandomType(const RandomType randomType) {
   _randomType = randomType;
@@ -488,7 +504,7 @@ void HistCustomModes::setInstableModes(const InstableModes instableModes) {
   _instableModes = instableModes;
 }
 
-void HistCustomModes::reserve(unsigned ntime, const Dtset &dtset) {
+void HistCustomModes::reserve(unsigned ntime, const Dtset& dtset) {
   _natom = dtset.natom();
   _xyz = 3;
   _ntime = ntime;
@@ -539,7 +555,7 @@ void HistCustomModes::reserve(unsigned ntime, const Dtset &dtset) {
   _entropy.resize(_ntime, 0.);
 }
 
-void HistCustomModes::insert(unsigned itime, const Dtset &dtset) {
+void HistCustomModes::insert(unsigned itime, const Dtset& dtset) {
   if (dtset.natom() != _natom)
     throw EXCEPTION("natom in dtset mismatch natom in HistData.", ERRWAR);
   if (itime >= _ntime)
@@ -589,13 +605,13 @@ void HistCustomModes::insert(unsigned itime, const Dtset &dtset) {
   }
 }
 
-void HistCustomModes::push(const Dtset &dtset) {
+void HistCustomModes::push(const Dtset& dtset) {
   if (_ntimeAvail == _ntime)
     throw EXCEPTION("No space left in HistData.", ERRWAR);
   this->insert(_ntimeAvail++, dtset);
 }
 
-void HistCustomModes::buildInsert(Supercell &supercell, const unsigned itime) {
+void HistCustomModes::buildInsert(Supercell& supercell, const unsigned itime) {
   // First apply strain, then displacement so that
   // X = (1+eta)(R+tau) + u
   if (itime < _strainDist.size()) {
@@ -626,29 +642,29 @@ void HistCustomModes::initRandomEngine() {
   unsigned seed;
   std::random_device rd;
   switch (_seedType) {
-  case None:
-    seed = 0;
-    break;
-  case Time:
-    seed = std::chrono::system_clock::now().time_since_epoch().count();
-    break;
-  case Random:
-    seed = rd();
-    break;
-  case User:
-    seed = _seed;
-    break;
+    case None:
+      seed = 0;
+      break;
+    case Time:
+      seed = std::chrono::system_clock::now().time_since_epoch().count();
+      break;
+    case Random:
+      seed = rd();
+      break;
+    case User:
+      seed = _seed;
+      break;
   }
   _randomEngine.seed(seed);
 }
 
-const DispDB::qptTree &HistCustomModes::getDispAmplitudes(const int itime) {
+const DispDB::qptTree& HistCustomModes::getDispAmplitudes(const int itime) {
   if (static_cast<size_t>(itime) >= _condensedModes.size())
     throw EXCEPTION("Bad value for itime", ERRDIV);
   return _condensedModes[itime];
 }
 
-const geometry::mat3d &HistCustomModes::getStrainMatrix(const int itime) {
+const geometry::mat3d& HistCustomModes::getStrainMatrix(const int itime) {
   if (static_cast<size_t>(itime) >= _strainDist.size())
     throw EXCEPTION("Bad value for itime", ERRDIV);
   return _strainDist[itime];

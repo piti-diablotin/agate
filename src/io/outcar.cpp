@@ -23,85 +23,86 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #include "io/outcar.hpp"
-#include <iomanip>
-#include <string>
-#include <sstream>
-#include <fstream>
+
 #include <algorithm>
-#include <utility>
-#include <locale>
 #include <cmath>
-#include "base/phys.hpp"
-#include "base/mendeleev.hpp"
-#include "base/utils.hpp"
+#include <fstream>
+#include <iomanip>
+#include <locale>
+#include <sstream>
+#include <string>
+#include <utility>
+
 #include "base/geometry.hpp"
+#include "base/mendeleev.hpp"
+#include "base/phys.hpp"
+#include "base/utils.hpp"
 
 using Agate::Mendeleev;
 
 //
-Outcar::Outcar() : Dtset()
-{
-}
+Outcar::Outcar() : Dtset() {}
 
 //
-Outcar::~Outcar(){
-}
+Outcar::~Outcar() {}
 
 //
 void Outcar::readFromFile(const std::string& filename) {
   using geometry::mat3dind;
-  std::ifstream outcar(filename,std::ios::in);  
+  std::ifstream outcar(filename, std::ios::in);
   try {
-    if ( !outcar)
+    if (!outcar)
       throw EXCEPTION("Error while opening file " + filename, ERRDIV);
 
     std::string line;
     unsigned int iline = 0;
     _znucl.clear();
     int step = 0;
-    while ( utils::getline(outcar,line,iline) ) {
+    while (utils::getline(outcar, line, iline)) {
       size_t pos;
-      if ( (pos=line.find("NION")) != std::string::npos ) {
-        std::istringstream str(line.substr(pos+7));
+      if ((pos = line.find("NION")) != std::string::npos) {
+        std::istringstream str(line.substr(pos + 7));
         str >> _natom;
         _xred.resize(_natom);
         ++step;
-      }
-      else if ( (pos=line.find("ions per type")) != std::string::npos ) {
-        std::istringstream str(line.substr(pos+15));
+      } else if ((pos = line.find("ions per type")) != std::string::npos) {
+        std::istringstream str(line.substr(pos + 15));
         _typat.clear();
         unsigned itypat = 0;
-        while ( str ) {
+        while (str) {
           unsigned ntypat;
           str >> ntypat;
-          if ( !str ) break;
+          if (!str)
+            break;
           ++itypat;
-          for ( unsigned i = 0 ; i < ntypat ; ++ i ) _typat.push_back(itypat);
+          for (unsigned i = 0; i < ntypat; ++i)
+            _typat.push_back(itypat);
         }
         _ntypat = itypat;
         ++step;
-      }
-      else if ( (pos=line.find("direct lattice vectors")) != std::string::npos ) {
-        for ( unsigned i = 1 ; i < 4 ; ++i ) {
-          utils::getline(outcar,line,iline);
+      } else if ((pos = line.find("direct lattice vectors")) !=
+                 std::string::npos) {
+        for (unsigned i = 1; i < 4; ++i) {
+          utils::getline(outcar, line, iline);
           std::istringstream str(line);
-          str >> _rprim[mat3dind(i,1)] >> _rprim[mat3dind(i,2)] >> _rprim[mat3dind(i,3)];
+          str >> _rprim[mat3dind(i, 1)] >> _rprim[mat3dind(i, 2)] >>
+              _rprim[mat3dind(i, 3)];
         }
-        for ( auto& r : _rprim ) r *= phys::A2b;
+        for (auto& r : _rprim)
+          r *= phys::A2b;
         ++step;
-      }
-      else if ( (pos=line.find("position of ions in fractional coordinates")) != std::string::npos ) {
-        for ( unsigned i = 0 ; i < _natom ; ++i ) {
-          utils::getline(outcar,line,iline);
+      } else if ((pos = line.find(
+                      "position of ions in fractional coordinates")) !=
+                 std::string::npos) {
+        for (unsigned i = 0; i < _natom; ++i) {
+          utils::getline(outcar, line, iline);
           std::istringstream str(line);
           str >> _xred[i][0] >> _xred[i][1] >> _xred[i][2];
         }
         ++step;
-      }
-      else if ( (pos=line.find("POMASS")) != std::string::npos ) {
-        std::istringstream str(line.substr(pos+8));
+      } else if ((pos = line.find("POMASS")) != std::string::npos) {
+        std::istringstream str(line.substr(pos + 8));
         double mass;
         str >> mass;
         _znucl.push_back(Agate::Mendeleev::znucl(mass));
@@ -109,30 +110,30 @@ void Outcar::readFromFile(const std::string& filename) {
       }
     }
     outcar.close();
-    if (step < 5){
-      throw EXCEPTION("Missing some elements",ERRABT);
+    if (step < 5) {
+      throw EXCEPTION("Missing some elements", ERRABT);
     }
     _gprim = geometry::invertTranspose(_rprim);
     geometry::changeBasis(_rprim, _xcart, _xred, false);
-    if (!_znucl.empty()) _znucl.pop_back(); // Remove last POMASS which is in OUTCAR POMASS = M1 M2 M3 ....
-    if ( _znucl.size() != _ntypat ) {
+    if (!_znucl.empty())
+      _znucl.pop_back();  // Remove last POMASS which is in OUTCAR POMASS = M1
+                          // M2 M3 ....
+    if (_znucl.size() != _ntypat) {
       std::ostringstream str;
-      str << "Found " << _ntypat << " types of atom but znucl size is " << _znucl.size();
-      throw EXCEPTION(str.str(),ERRABT);
+      str << "Found " << _ntypat << " types of atom but znucl size is "
+          << _znucl.size();
+      throw EXCEPTION(str.str(), ERRABT);
     }
-  }
-  catch( Exception& e ) {
+  } catch (Exception& e) {
     outcar.close();
-    std::string err_str = "Failed to build Outcar from file "+filename;
-    e.ADD(err_str,ERRDIV);
+    std::string err_str = "Failed to build Outcar from file " + filename;
+    e.ADD(err_str, ERRDIV);
     throw e;
   }
 }
 
-
 //
 void Outcar::dump(std::ostream& out) const {
-  (void) out;
+  (void)out;
   throw EXCEPTION("It does not make sens to dump an OUTCAR !", ERRDIV);
 }
-

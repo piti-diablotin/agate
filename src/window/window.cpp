@@ -27,6 +27,7 @@
 
 #include <cmath>
 #include <fstream>
+#include <future>
 #include <iomanip>
 #include <sstream>
 #include <string>
@@ -179,8 +180,10 @@ Window::Window(pCanvas& canvas, const int width, const int height)
   }
   history_set_pos(history_length - 1);
 #endif
-  if (utils::agateVersion() != utils::agateLatestVersion())
-    _optionb["newVersion"] = true;
+  std::thread([&] {
+    if (utils::agateVersion() != utils::agateLatestVersion())
+      _optionb["newVersion"] = true;
+  }).detach();
 }
 
 //
@@ -203,7 +206,8 @@ Window::~Window() {
             ERRDIV);
     }
   }
-  if (e.getReturnValue() == ERRDIV) std::clog << e.fullWhat() << std::endl;
+  if (e.getReturnValue() == ERRDIV)
+    std::clog << e.fullWhat() << std::endl;
 #endif
 }
 
@@ -349,7 +353,8 @@ void Window::setParameters(const std::string& filename) {
   try {
     // this->setTitle(PACKAGE_NAME);
     _keepImage = true;
-    if (filename == "") return;
+    if (filename == "")
+      return;
     std::ifstream file(filename, std::ios::in);
 
     if (!file)
@@ -397,7 +402,8 @@ void Window::snapshot() {
 #ifdef HAVE_GL
     try {
       if (_imageBuffer == nullptr || _imageSize < _width * _height) {
-        if (_imageBuffer != nullptr) delete[] _imageBuffer;
+        if (_imageBuffer != nullptr)
+          delete[] _imageBuffer;
         _imageBuffer = new char[3 * _width * _height];
       }
     } catch (...) {
@@ -444,13 +450,14 @@ void Window::loopStep() {
 #ifdef HAVE_GL
   const float pi = (float)phys::pi;
 #endif
-  bool& update = _optionb["updated"];
+  bool update = _optionb["updated"];
   update = false;
   int& initBuffer = _optioni["initBuffer"];
   float& speed = _optionf["speed"];
   bool canvasPaused = _canvas->isPaused();
 
-  if (_canvas.get() == nullptr) return;
+  if (_canvas.get() == nullptr)
+    return;
   _canvas->updateHist();
   if (_optioni["prevNtime"] != (_optioni["ntime"] = _canvas->ntime())) {
     initBuffer = 0;
@@ -481,7 +488,8 @@ void Window::loopStep() {
     update = true;
     const bool paral_proj = _optionb["paral_proj"];
     float& zoom = (_optionf["zoom"] += _optionf["wheel"] * 0.04f);
-    if (zoom < 0.01f) zoom = 0.01f;
+    if (zoom < 0.01f)
+      zoom = 0.01f;
 
     const float aspect = (_optionf["aspect"] = (float)_width / (float)_height);
     const float distance =
@@ -538,11 +546,15 @@ void Window::loopStep() {
 
     bool state = _render._doRender;
     _render._doRender = true;
-    _canvas->refresh({{totalfactor * euler[0], totalfactor * euler[3],
-                       totalfactor * euler[6]}},
-                     _render);
+    _canvas->refresh(
+        {
+            {totalfactor * euler[0], totalfactor * euler[3],
+             totalfactor * euler[6]}
+    },
+        _render);
     _render._doRender = state;
-    if (/*_canvas->ntime() >= 1 &&*/ _optionb["axis"]) this->drawAxis();
+    if (/*_canvas->ntime() >= 1 &&*/ _optionb["axis"])
+      this->drawAxis();
 
     if (_optionb["takeSnapshot"] || (_movie && !_canvas->isPaused()))
       this->snapshot();
@@ -598,16 +610,16 @@ void Window::loopStep() {
 bool Window::userInput(std::stringstream& info) {
   bool action = false;
   const float pi = (float)phys::pi;
-  bool& view_angle = _optionb["view_angle"];
+  bool view_angle = _optionb["view_angle"];
   ;
-  bool& view_time = _optionb["view_time"];
-  bool& view_time_input = _optionb["view_time_input"];
-  bool& error = _optionb["error"];
+  bool view_time = _optionb["view_time"];
+  bool view_time_input = _optionb["view_time_input"];
+  bool error = _optionb["error"];
   float& campsi = _optionf["campsi"];
   float& camtheta = _optionf["camtheta"];
   float& camphi = _optionf["camphi"];
 #ifdef HAVE_GL
-  bool& msaa = _optionb["msaa"];
+  bool msaa = _optionb["msaa"];
 #endif
   // static std::string string_static;
 
@@ -619,7 +631,8 @@ bool Window::userInput(std::stringstream& info) {
   const bool debug = false;
   bool breakWhile = false;
 
-  if (_mode == mode_process) _mode = mode_static;
+  if (_mode == mode_process)
+    _mode = mode_static;
 
   if (debug) {
     std::clog << "mode: " << _mode << std::endl;
@@ -648,7 +661,8 @@ bool Window::userInput(std::stringstream& info) {
             _commandStack.push_back(std::string(":"));
             _commandStackNo = _commandStack.size() - 1;
 #endif
-            if (!_render._isOk && _render._doRender) std::clog << ":";
+            if (!_render._isOk && _render._doRender)
+              std::clog << ":";
             _mode = mode_command;
             continue;
           }
@@ -694,7 +708,8 @@ bool Window::userInput(std::stringstream& info) {
               case 'A': {
                 msaa = !msaa;
                 msaa ? glEnable(GL_MULTISAMPLE) : glDisable(GL_MULTISAMPLE);
-                _render._render.setRender(msaa ? Render::Mode::Gray : Render::Mode::Mono);
+                _render._render.setRender(msaa ? Render::Mode::Gray
+                                               : Render::Mode::Mono);
                 break;
               }
 #endif
@@ -791,7 +806,8 @@ bool Window::userInput(std::stringstream& info) {
                 break;
               }
               case 'm': {
-                if (_canvas->ntime() > 1) _movie = !_movie;
+                if (_canvas->ntime() > 1)
+                  _movie = !_movie;
                 break;
               }
                 // default : string_static+ic;
@@ -801,7 +817,8 @@ bool Window::userInput(std::stringstream& info) {
           _inputChar.pop();
         }  // _mode != mode_command
         else {
-          if (_cursorPos > 0) _command.erase(_cursorPos, 1);
+          if (_cursorPos > 0)
+            _command.erase(_cursorPos, 1);
           if (ic != '\n') {
             _inputChar.pop();
             if (_modeMouse != mode_mouse) {
@@ -841,7 +858,8 @@ bool Window::userInput(std::stringstream& info) {
           else
             _command.insert(_cursorPos, 1, '|');
         }
-        if (doProcess) breakWhile = true;
+        if (doProcess)
+          breakWhile = true;
       }
       // End of while loop
       //
@@ -862,7 +880,8 @@ bool Window::userInput(std::stringstream& info) {
           HIST_ENTRY* old = replace_history_entry(history_length - 1,
                                                   _command.c_str(), nullptr);
           histdata_t data = free_history_entry(old);
-          if (data) delete[](char*) data;
+          if (data)
+            delete[] (char*)data;
 #else
           _commandStack.back() = _command;
 #endif
@@ -870,8 +889,10 @@ bool Window::userInput(std::stringstream& info) {
             std::clog << "processing: " << _command << std::endl;
           }
           try {
-            if (!_render._isOk && _render._doRender) std::clog << std::endl;
-            while (_command[0] == ':') _command.erase(0, 1);
+            if (!_render._isOk && _render._doRender)
+              std::clog << std::endl;
+            while (_command[0] == ':')
+              _command.erase(0, 1);
             std::istringstream cin(_command);
             std::string token;
             cin >> token;
@@ -882,7 +903,8 @@ bool Window::userInput(std::stringstream& info) {
           catch (Exception& e) {
             // if ( e.getReturnValue() != ERRCOM )
             std::clog << e.fullWhat() << std::endl;
-            if (_render._isOk) _command = e.what("", true);
+            if (_render._isOk)
+              _command = e.what("", true);
             error = true;
           }
           _mode = mode_process;
@@ -896,14 +918,16 @@ bool Window::userInput(std::stringstream& info) {
 #ifdef HAVE_READLINE
           HIST_ENTRY* last = remove_history(history_length - 1);
           histdata_t data = free_history_entry(last);
-          if (data != nullptr) delete[](char*) data;
+          if (data != nullptr)
+            delete[] (char*)data;
 #else
           _commandStack.pop_back();
           _commandStackNo = _commandStack.size();
 #endif
           error = false;
           action = true;
-          if (!_render._isOk && _render._doRender) std::clog << std::endl;
+          if (!_render._isOk && _render._doRender)
+            std::clog << std::endl;
           while (!_inputChar.empty() && _inputChar.front() != '\n')
             _inputChar.pop();
         }  // escape
@@ -933,7 +957,8 @@ bool Window::userInput(std::stringstream& info) {
           _commandStack.back() = _command;
 #endif
 
-          if (!_render._isOk && _render._doRender) std::clog << "\b \b";
+          if (!_render._isOk && _render._doRender)
+            std::clog << "\b \b";
           action = true;
         }  // backspace
         else if (this->getChar(_keyArrowUp)) {
@@ -974,7 +999,8 @@ bool Window::userInput(std::stringstream& info) {
           history_set_pos(history_length - 1);
 #endif
         }
-        if (!error) _command = _canvas->info();
+        if (!error)
+          _command = _canvas->info();
         view_time = (view_time_input && _canvas->ntime() > 1);
       }
     }
@@ -1002,7 +1028,8 @@ bool Window::userInput(std::stringstream& info) {
     info << "psi=" << (int)std::round(campsi / pi * 180.f)
          << ", theta=" << (int)std::round(camtheta / pi * 180.f)
          << ", phi=" << (int)std::round(camphi / pi * 180.f) << " ";
-  if (view_angle && view_time) info << "| ";
+  if (view_angle && view_time)
+    info << "| ";
   if (view_time)
     info << "Time step: " << _canvas->itime() << "/" << _canvas->ntime() - 1
          << " ";
@@ -1011,7 +1038,8 @@ bool Window::userInput(std::stringstream& info) {
   }
   if (_optionb["newVersion"])
     info << " !! Agate " << utils::agateLatestVersion() << " available !! ";
-  if (_exit) _optioni["shouldExit"] = 1;
+  if (_exit)
+    _optioni["shouldExit"] = 1;
 
   return action;
 }
@@ -1086,8 +1114,16 @@ void Window::drawAxis() {
                0, 0, 0);
 
   double start[] = {0, 0, 0};
-  const GLfloat color[][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
-  double vec[][3] = {{2, 0, 0}, {0, 2, 0}, {0, 0, 2}};
+  const GLfloat color[][3] = {
+      {1, 0, 0},
+      {0, 1, 0},
+      {0, 0, 1}
+  };
+  double vec[][3] = {
+      {2, 0, 0},
+      {0, 2, 0},
+      {0, 0, 2}
+  };
   std::string label[] = {"x", "y", "z"};
 
   if (!_optionb["axisCart"] && _canvas->histdata() != nullptr) {
@@ -1106,9 +1142,11 @@ void Window::drawAxis() {
     vec[2][2] = rprimd[8];
     for (unsigned i = 0; i < 3; ++i) {
       double norm = 0;
-      for (unsigned j = 0; j < 3; ++j) norm += vec[i][j] * vec[i][j];
+      for (unsigned j = 0; j < 3; ++j)
+        norm += vec[i][j] * vec[i][j];
       norm = std::sqrt(norm * 0.25);
-      for (unsigned j = 0; j < 3; ++j) vec[i][j] /= norm;
+      for (unsigned j = 0; j < 3; ++j)
+        vec[i][j] /= norm;
     }
 
     label[0] = "a", label[1] = "b";
@@ -1150,15 +1188,21 @@ void Window::lookAt(double zoom, double centerX, double centerY,
   const float upY = euler[5];
   const float upZ = euler[8];
 
-  vec3d f({{centerX - eyeX, centerY - eyeY, centerZ - eyeZ}});
+  vec3d f({
+      {centerX - eyeX, centerY - eyeY, centerZ - eyeZ}
+  });
   f = f * (1. / norm(f));
 
-  vec3d s({{f[1] * upZ - f[2] * upY, f[2] * upX - f[0] * upZ,
-            f[0] * upY - f[1] * upX}});
+  vec3d s({
+      {f[1] * upZ - f[2] * upY, f[2] * upX - f[0] * upZ,
+       f[0] * upY - f[1] * upX}
+  });
   s = s * (1. / norm(s));
 
-  vec3d u({{s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2],
-            s[0] * f[1] - s[1] * f[0]}});
+  vec3d u({
+      {s[1] * f[2] - s[2] * f[1], s[2] * f[0] - s[0] * f[2],
+       s[0] * f[1] - s[1] * f[0]}
+  });
   u = u * (1. / norm(u));
 
   float M[16];
@@ -1193,8 +1237,8 @@ void Window::my_alter(std::string& token, std::istringstream& cin) {
   float& campsi = _optionf["campsi"];
   float& camtheta = _optionf["camtheta"];
   float& camphi = _optionf["camphi"];
-  bool& view_time = _optionb["view_time"];
-  bool& view_time_input = _optionb["view_time_input"];
+  auto& view_time = _optionb["view_time"];
+  auto& view_time_input = _optionb["view_time_input"];
 
   try {
     int istep = utils::stoi(token);
@@ -1270,7 +1314,8 @@ void Window::my_alter(std::string& token, std::istringstream& cin) {
   } else if (token == "img_qlt" || token == "image_quality") {
     int qlt;
     cin >> qlt;
-    if (!cin.fail()) _image.setQuality(qlt);
+    if (!cin.fail())
+      _image.setQuality(qlt);
   } else if (token == "img_suf" || token == "image_suffix") {
     std::string suf;
     cin >> suf;
@@ -1301,21 +1346,25 @@ void Window::my_alter(std::string& token, std::istringstream& cin) {
   } else if (token == "psi") {
     float angle;
     cin >> angle;
-    if (!cin.fail()) campsi = angle * pi / 180.f;
+    if (!cin.fail())
+      campsi = angle * pi / 180.f;
   } else if (token == "theta") {
     float angle;
     cin >> angle;
-    if (!cin.fail()) camtheta = angle * pi / 180.f;
+    if (!cin.fail())
+      camtheta = angle * pi / 180.f;
   } else if (token == "phi") {
     float angle;
     cin >> angle;
-    if (!cin.fail()) camphi = angle * pi / 180.f;
+    if (!cin.fail())
+      camphi = angle * pi / 180.f;
   } else if (token == "s" || token == "speed") {
     float speed;
     cin >> speed;
     if (!cin.fail()) {
       _optionf["speed"] = (speed >= 1.0f ? floor(speed) : speed);
-      if (_optionf["speed"] <= 0.001f) _optionf["speed"] = 1.f;
+      if (_optionf["speed"] <= 0.001f)
+        _optionf["speed"] = 1.f;
       throw EXCEPTION(
           "Speed adjusted to " + utils::to_string(_optionf["speed"]), ERRCOM);
     } else
@@ -1412,17 +1461,24 @@ bool Window::handleMouse() {
     using namespace geometry;
     // std::cerr << "start" << std::endl;
     mat3d euler = matEuler(campsi, camtheta, camphi);
-    vec3d axe1({{euler[2], euler[5], euler[8]}});
-    vec3d axe2({{euler[1], euler[4], euler[7]}});
+    vec3d axe1({
+        {euler[2], euler[5], euler[8]}
+    });
+    vec3d axe2({
+        {euler[1], euler[4], euler[7]}
+    });
     double angle1 = (x0 - x) / _width * twopi;
     double angle2 = (y0 - y) / _height * twopi;
     auto mat1 = matRotation(angle1, axe1);
     auto mat2 = matRotation(angle2, axe2);
     auto total = (mat1 * mat2) * euler;
     auto newangles = anglesEuler(total);
-    if (!this->getCharPress(_keyX)) campsi = newangles[0];
-    if (!this->getCharPress(_keyY)) camtheta = newangles[1];
-    if (!this->getCharPress(_keyZ)) camphi = newangles[2];
+    if (!this->getCharPress(_keyX))
+      campsi = newangles[0];
+    if (!this->getCharPress(_keyY))
+      camtheta = newangles[1];
+    if (!this->getCharPress(_keyZ))
+      camphi = newangles[2];
     x0 = x;
     y0 = y;
   } else if (this->getMousePress(_mouseButtonRight)) {

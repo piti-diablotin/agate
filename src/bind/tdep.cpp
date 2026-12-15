@@ -23,115 +23,111 @@
  * along with Agate.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #include "bind/tdep.hpp"
+
 #include "base/exception.hpp"
-//#include "base/mendeleev.hpp"
-#include "hist/histdatanc.hpp"
-#include "hist/histdatadtset.hpp"
-#include <sstream>
-#include <fstream>
-#include <iomanip>
-#include <cstdlib>
-#include <cstdio>
-#include <cstring>
+// #include "base/mendeleev.hpp"
 #include <cerrno>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
 
-Tdep::Tdep() :
-  _mode(Normal),
-  _unitcell(),
-  _bravais(1),
-  _centering(0),
-  _supercell(),
-  _tbegin(0),
-  _tend(-1),
-  _step(1),
-  _order(1),
-  _rcut(-1),
-  _rcut3(-1),
-  _dosSmearing(4.5e-6),
-  _dosQpt{1,1,1},
-  _temperature(-1),
-  _idealPositions(true),
-  _multiplicity(),
-  _outputPrefix("")
-{
+#include "hist/histdatadtset.hpp"
+#include "hist/histdatanc.hpp"
+
+Tdep::Tdep()
+    : _mode(Normal),
+      _unitcell(),
+      _bravais(1),
+      _centering(0),
+      _supercell(),
+      _tbegin(0),
+      _tend(-1),
+      _step(1),
+      _order(1),
+      _rcut(-1),
+      _rcut3(-1),
+      _dosSmearing(4.5e-6),
+      _dosQpt {1, 1, 1},
+      _temperature(-1),
+      _idealPositions(true),
+      _multiplicity(),
+      _outputPrefix("") {
 #ifndef HAVE_TDEP
-  //throw EXCEPTION("TDEP support not enabled",ERRABT);
+  // throw EXCEPTION("TDEP support not enabled",ERRABT);
 #endif
 }
 
+Tdep::~Tdep() { _supercell.release(); }
 
-Tdep::~Tdep() {
-  _supercell.release();
-}
-
-void Tdep::mode(Mode m) {
-  _mode = m;
-}
+void Tdep::mode(Mode m) { _mode = m; }
 
 void Tdep::unitcell(Dtset uc) {
   _unitcell = uc;
   std::string name;
   HistDataDtset hist(_unitcell);
-  unsigned spgnum = hist.getSpgNum(0,0.01,&name);
-  if ( spgnum >= 1 && spgnum <= 2 )
+  unsigned spgnum = hist.getSpgNum(0, 0.01, &name);
+  if (spgnum >= 1 && spgnum <= 2)
     _bravais = 1;
-  else if ( spgnum >= 3 && spgnum <= 15 )
+  else if (spgnum >= 3 && spgnum <= 15)
     _bravais = 2;
-  else if ( spgnum >= 16 && spgnum <= 74 )
+  else if (spgnum >= 16 && spgnum <= 74)
     _bravais = 3;
-  else if ( spgnum >= 75 && spgnum <= 142 )
+  else if (spgnum >= 75 && spgnum <= 142)
     _bravais = 4;
-  else if ( spgnum >= 143 && spgnum <= 167 )
+  else if (spgnum >= 143 && spgnum <= 167)
     _bravais = 5;
-  else if ( spgnum >= 168 && spgnum <= 194 )
+  else if (spgnum >= 168 && spgnum <= 194)
     _bravais = 6;
-  else if ( spgnum >= 195 && spgnum <= 230 )
+  else if (spgnum >= 195 && spgnum <= 230)
     _bravais = 7;
   else
-    throw EXCEPTION("Bad space group number",ERRDIV);
+    throw EXCEPTION("Bad space group number", ERRDIV);
 
   utils::ltrim(name);
-  switch ( name[0] ) {
-    case 'P' :
+  switch (name[0]) {
+    case 'P':
       _centering = 0;
       break;
-    case 'I' :
+    case 'I':
       _centering = -1;
       break;
-    case 'F' :
+    case 'F':
       _centering = -3;
       break;
-    case 'A' :
+    case 'A':
       _centering = 1;
       break;
-    case 'B' :
+    case 'B':
       _centering = 2;
       break;
-    case 'C' :
+    case 'C':
       _centering = 3;
       break;
-    default :
-      throw EXCEPTION("Unable to find centering of bravais lattice with spacegroup "+name,ERRDIV);
+    default:
+      throw EXCEPTION(
+          "Unable to find centering of bravais lattice with spacegroup " + name,
+          ERRDIV);
   }
 }
 
 void Tdep::unitcell(HistData* hist, unsigned time) {
-  if ( time < hist->ntimeAvail() ) {
-    this->unitcell(Dtset(*hist,time));
-  }
-  else
-    throw EXCEPTION("time value is out of range",ERRDIV);
+  if (time < hist->ntimeAvail()) {
+    this->unitcell(Dtset(*hist, time));
+  } else
+    throw EXCEPTION("time value is out of range", ERRDIV);
 }
 
 void Tdep::computeMultiplicity() {
   using namespace geometry;
   mat3d rprimdUc = _unitcell.rprim();
   mat3d rprimdSc;
-  const double *tmp = _supercell->getRprimd(0);
-  for ( unsigned i = 0 ; i < 9 ; ++i )
+  const double* tmp = _supercell->getRprimd(0);
+  for (unsigned i = 0; i < 9; ++i)
     rprimdSc[i] = tmp[i];
   mat3d passage = geometry::invert(rprimdUc);
   _multiplicity = rprimdSc * passage;
@@ -140,138 +136,126 @@ void Tdep::computeMultiplicity() {
 void Tdep::supercell(HistDataMD* hist) {
   try {
     using namespace geometry;
-    Dtset first(*hist,0); 
-    first.standardizeCell(true,0.01);
+    Dtset first(*hist, 0);
+    first.standardizeCell(true, 0.01);
     this->unitcell(first);
     _supercell.reset(hist);
-  }
-  catch ( Exception &e ) {
-    e.ADD("Unitcell cannot be automatically found. Make sure to set it manually with keyword unitcell FILENAME",ERRDIV);
+  } catch (Exception& e) {
+    e.ADD(
+        "Unitcell cannot be automatically found. Make sure to set it manually "
+        "with keyword unitcell FILENAME",
+        ERRDIV);
     _supercell.reset(hist);
     throw e;
   }
 }
 
-void Tdep::tbegin(unsigned t) {
-  _tbegin = t;
-}
+void Tdep::tbegin(unsigned t) { _tbegin = t; }
 
-void Tdep::tend(unsigned t) {
-  _tend = t;
-}
+void Tdep::tend(unsigned t) { _tend = t; }
 
-void Tdep::step(unsigned istep) {
-  _step = istep;
-}
+void Tdep::step(unsigned istep) { _step = istep; }
 
 void Tdep::order(unsigned order) {
-  if ( order != 2 && order != 3 )
-    throw EXCEPTION("Order must be 2 or 3",ERRDIV);
+  if (order != 2 && order != 3)
+    throw EXCEPTION("Order must be 2 or 3", ERRDIV);
   _order = order;
 }
 
-void Tdep::rcut(double r) {
-  _rcut = r;
-}
+void Tdep::rcut(double r) { _rcut = r; }
 
-void Tdep::rcut3(double r) {
-  _rcut3 = r;
-}
+void Tdep::rcut3(double r) { _rcut3 = r; }
 
-void Tdep::temperature(double t) {
-  _temperature = t;
-}
+void Tdep::temperature(double t) { _temperature = t; }
 
 void Tdep::multiplicity(geometry::mat3d m) {
   double det = geometry::det(m);
-  if ( det <=0 ) 
-    throw EXCEPTION("Bad multiplicity matrix",ERRDIV);
+  if (det <= 0)
+    throw EXCEPTION("Bad multiplicity matrix", ERRDIV);
   _multiplicity = m;
 }
 
-void Tdep::idealPositions(bool ideal) {
-  _idealPositions = ideal;
-}
+void Tdep::idealPositions(bool ideal) { _idealPositions = ideal; }
 
 void Tdep::dosParameters(int qpts[3], double smearing) {
-  for ( int i = 0 ; i < 3 ; ++i ) {
-    if ( qpts[i] < 1 ) 
-      throw EXCEPTION("Bad qpts grid",ERRDIV);
+  for (int i = 0; i < 3; ++i) {
+    if (qpts[i] < 1)
+      throw EXCEPTION("Bad qpts grid", ERRDIV);
     _dosQpt[i] = qpts[i];
   }
 
-  if ( smearing < 1e-6 ) 
+  if (smearing < 1e-6)
     throw EXCEPTION("Smearing value is < 1e-6", ERRDIV);
 }
 
 void Tdep::tdep() {
   // Make some checks first
-  if ( _supercell == nullptr ) {
-    throw EXCEPTION("Need a HistData",ERRDIV);
-
+  if (_supercell == nullptr) {
+    throw EXCEPTION("Need a HistData", ERRDIV);
   }
-  if ( _tbegin > _tend ) 
-    throw EXCEPTION("tbegin cannot be larger than tend",ERRDIV);
-  else if ( _tbegin > _supercell->ntimeAvail() ) 
-    throw EXCEPTION("tbegin is too large",ERRDIV);
-  else if ( _tend > _supercell->ntimeAvail() ) 
-    throw EXCEPTION("tend is too large",ERRDIV);
+  if (_tbegin > _tend)
+    throw EXCEPTION("tbegin cannot be larger than tend", ERRDIV);
+  else if (_tbegin > _supercell->ntimeAvail())
+    throw EXCEPTION("tbegin is too large", ERRDIV);
+  else if (_tend > _supercell->ntimeAvail())
+    throw EXCEPTION("tend is too large", ERRDIV);
 
   auto rprimd = _supercell->getRprimd(0);
-  double small = geometry::getWignerSeitzRadius(rprimd)-1e-5;
+  double small = geometry::getWignerSeitzRadius(rprimd) - 1e-5;
 
-  if ( _rcut >= 0 &&  _rcut > small ) {
+  if (_rcut >= 0 && _rcut > small) {
     std::ostringstream mess;
     mess << "Rcut seems to be larger than a safe value which is ";
     mess << small << " bohr.\nPlease make a check.";
-    Exception e = EXCEPTION(mess.str(),ERRWAR);
+    Exception e = EXCEPTION(mess.str(), ERRWAR);
     std::clog << e.fullWhat() << std::endl;
-  }
-  else if ( _rcut < 0. )
+  } else if (_rcut < 0.)
     _rcut = small;
 
   unsigned natomUc = _unitcell.natom();
-  //unsigned natomSc = _supercell->natom();
+  // unsigned natomSc = _supercell->natom();
 
-  if ( _temperature < 0 ) {
+  if (_temperature < 0) {
     std::stringstream thermo;
-    _supercell->printThermo(_tbegin,_tend,thermo);
+    _supercell->printThermo(_tbegin, _tend, thermo);
     std::string line;
-    std::getline(thermo,line);
-    std::getline(thermo,line);
-    std::getline(thermo,line);
-    std::getline(thermo,line);
-    std::getline(thermo,line);
+    std::getline(thermo, line);
+    std::getline(thermo, line);
+    std::getline(thermo, line);
+    std::getline(thermo, line);
+    std::getline(thermo, line);
     thermo >> line >> line >> _temperature;
   }
 
-  std::ofstream input("input.in",std::ios::out);
-  if ( !input )
-    throw EXCEPTION("Unable to write input file",ERRDIV);
+  std::ofstream input("input.in", std::ios::out);
+  if (!input)
+    throw EXCEPTION("Unable to write input file", ERRDIV);
 
   switch (_mode) {
-    case Normal :
+    case Normal:
       input << std::setw(20) << "NormalMode" << std::endl;
       break;
-    case Debug :
-      input << std::setw(20) <<  "DebugMode" << std::endl;
+    case Debug:
+      input << std::setw(20) << "DebugMode" << std::endl;
       break;
   }
 
   input << std::setw(20) << "# Unit cell definition" << std::endl;
   input << std::setw(20) << "brav";
   input << std::setw(4) << _bravais << std::setw(4) << _centering << std::endl;
-  if ( _bravais == 1 ) {
+  if (_bravais == 1) {
     auto angles = geometry::angle(_unitcell.rprim());
     input.precision(9);
-    input.setf(std::ios::scientific,std::ios::floatfield);
-    input << std::setw(20) << "angle" << std::setw(18) << angles[0] << std::setw(18) << angles[1] << std::setw(18) << angles[2] << std::endl;
-  }
-  else if ( _bravais == 2 ) {
+    input.setf(std::ios::scientific, std::ios::floatfield);
+    input << std::setw(20) << "angle" << std::setw(18) << angles[0]
+          << std::setw(18) << angles[1] << std::setw(18) << angles[2]
+          << std::endl;
+  } else if (_bravais == 2) {
     auto angles = geometry::angle(_unitcell.rprim());
     input.precision(9);
-    input.setf(std::ios::scientific,std::ios::floatfield);
-    input << std::setw(20) << "angle" << std::setw(18) << angles[1] << std::endl;
+    input.setf(std::ios::scientific, std::ios::floatfield);
+    input << std::setw(20) << "angle" << std::setw(18) << angles[1]
+          << std::endl;
   }
 
   input << std::setw(20) << "natom_unitcell";
@@ -279,14 +263,15 @@ void Tdep::tdep() {
 
   input << std::setw(20) << "xred_unitcell";
   input.precision(9);
-  input.setf(std::ios::scientific,std::ios::floatfield);
-  for ( auto& coord : _unitcell.xred() ) 
-    input << std::setw(18) << coord[0] << std::setw(17) << coord[1] << std::setw(17) << coord[2];
+  input.setf(std::ios::scientific, std::ios::floatfield);
+  for (auto& coord : _unitcell.xred())
+    input << std::setw(18) << coord[0] << std::setw(17) << coord[1]
+          << std::setw(17) << coord[2];
   input << std::endl;
-  input.setf(std::ios::fixed,std::ios::floatfield);
+  input.setf(std::ios::fixed, std::ios::floatfield);
 
   input << std::setw(20) << "typat_unitcell";
-  for ( auto t : _unitcell.typat() )
+  for (auto t : _unitcell.typat())
     input << std::setw(4) << t;
   input << std::endl;
 
@@ -320,7 +305,7 @@ void Tdep::tdep() {
   this->computeMultiplicity();
   input << std::setw(20) << "multiplicity";
   input.precision(2);
-  input.setf(std::ios::fixed,std::ios::floatfield);
+  input.setf(std::ios::fixed, std::ios::floatfield);
   input << std::setw(7) << _multiplicity[0];
   input << std::setw(7) << _multiplicity[3];
   input << std::setw(7) << _multiplicity[6];
@@ -348,20 +333,22 @@ void Tdep::tdep() {
 
   input << std::setw(20) << "# Computation details" << std::endl;
   input << std::setw(20) << "nstep_max";
-  //input << std::setw(10) << (_tend-_tbegin)/_step + ((_tend-_tbegin)%_step != 0 ? 1 : 0 ) << std::endl; // _tend will be included
-  input << std::setw(10) << _tend+1 << std::endl; // _tend will be included
+  // input << std::setw(10) << (_tend-_tbegin)/_step + ((_tend-_tbegin)%_step !=
+  // 0 ? 1 : 0 ) << std::endl; // _tend will be included
+  input << std::setw(10) << _tend + 1 << std::endl;  // _tend will be included
 
   input << std::setw(20) << "nstep_min";
-  //input << std::setw(10) << 1 << std::endl; // Add 1 since it starts at 1
-  input << std::setw(10) << _tbegin+1 << std::endl; // Add 1 since it starts at 1
+  // input << std::setw(10) << 1 << std::endl; // Add 1 since it starts at 1
+  input << std::setw(10) << _tbegin + 1
+        << std::endl;  // Add 1 since it starts at 1
 
   input << std::setw(20) << "Rcut";
   input.precision(3);
-  input << std::setw(10) << std::floor(_rcut*1000.)/1000. << std::endl;
+  input << std::setw(10) << std::floor(_rcut * 1000.) / 1000. << std::endl;
 
   input << std::setw(20) << "# Optional inputs" << std::endl;
   input << std::setw(20) << "Slice";
-  input << std::setw(10) << _step << std::endl; // Add 1 since it starts at 1
+  input << std::setw(10) << _step << std::endl;  // Add 1 since it starts at 1
   input << std::setw(20) << "Ngqpt2";
   std::stringstream qpttmp;
   qpttmp << _dosQpt[0] << " " << _dosQpt[1] << " " << _dosQpt[2] << std::endl;
@@ -372,11 +359,13 @@ void Tdep::tdep() {
 
   input << std::setw(20) << "Use_Ideal_Positions";
   input << std::setw(10) << (_idealPositions ? 1 : 0) << std::endl;
-  
-  if ( _order == 3 ) {
+
+  if (_order == 3) {
     input << std::setw(20) << "Order";
     input << std::setw(10) << "3";
-    input << std::setw(10) << std::floor((_rcut3 > 0 ? _rcut3 : _rcut)*1000.)/1000. << std::endl;
+    input << std::setw(10)
+          << std::floor((_rcut3 > 0 ? _rcut3 : _rcut) * 1000.) / 1000.
+          << std::endl;
   }
 
   input << std::setw(20) << "TheEnd" << std::endl;
@@ -402,18 +391,18 @@ void Tdep::tdep() {
   }
   */
 
+  // int err = system("tdep <<< \"input.in \nHIST.nc\"");
+  FILE* tdep;
+  tdep = popen("atdep", "w");
+  if (tdep == nullptr)
+    throw EXCEPTION("Unable to open pipe for tdep", ERRDIV);
 
-  //int err = system("tdep <<< \"input.in \nHIST.nc\"");
-  FILE *tdep;
-  tdep = popen("atdep","w");
-  if ( tdep == nullptr ) 
-    throw EXCEPTION("Unable to open pipe for tdep",ERRDIV);
-
-  _outputPrefix = utils::to_string(_temperature)+"K";
-  std::string files("input.in\n"+_supercell->filename()+"\n"+_outputPrefix+"\n");
-  fputs(files.c_str(),tdep);
+  _outputPrefix = utils::to_string(_temperature) + "K";
+  std::string files("input.in\n" + _supercell->filename() + "\n" +
+                    _outputPrefix + "\n");
+  fputs(files.c_str(), tdep);
   int st = pclose(tdep);
-  if ( WIFEXITED(st) && WEXITSTATUS(st) != 0 ) {
-    throw EXCEPTION("Unable to execute tdep",ERRDIV);
+  if (WIFEXITED(st) && WEXITSTATUS(st) != 0) {
+    throw EXCEPTION("Unable to execute tdep", ERRDIV);
   }
 }
